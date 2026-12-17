@@ -208,7 +208,15 @@ const PROMPT_EN_TEXT = {
   "其他信息：": "Other information:",
   "场景与光线：默认简洁自然环境、柔和自然光、真实摄影质感；其他信息指定场景或风格时以其为准。": "Setting and lighting: By default, use a simple natural setting, soft natural light, and a realistic photographic look. If the other information specifies a setting or style, follow it.",
   "不要文字、水印、logo、品牌标志、签名、第二个人、重复人物、错误手指或多余肢体。": "No text, watermarks, logos, brand marks, signatures, second person, duplicate figures, malformed fingers, or extra limbs.",
-  "姓 名": "Name"
+  "姓 名": "Name",
+  "忽略人物身上的工牌、挂绳、工作牌、平板、书、杯子、包和与造型无关的手持道具；不要把它们写进发型、服装、鞋履或姿势字段，也不要把它们当作服装的一部分。自拍/对镜自拍是例外：保留手机作为姿势的一部分，在 pose 字段描述持机手、手机位置和自拍姿态，selfie 字段填“是”；其他类型仍不要写入手机。不要描述手机品牌、型号或屏幕内容。": "Ignore ID badges, lanyards, work badges, tablets, books, cups, bags, and handheld props unrelated to the look; do not name them in the hairstyle, outfit, shoes, or pose fields, and do not treat them as part of the outfit. Selfies and mirror selfies are the exception: keep the phone as part of the pose, describe the phone-holding hand, phone position, and selfie posture in the pose field, and set the selfie field to “Yes”; still do not put the phone in the other asset types. Do not describe the phone’s brand, model, or screen content.",
+  "姿势一般只描述身体姿态，不描述手里拿着什么；自拍/对镜自拍例外：描述持机手、手机位置及手机对脸/视线的遮挡，不写手机品牌、型号或屏幕内容。": "For pose, normally describe only body posture, not what is held in the hands. For a selfie or mirror selfie, describe the phone-holding hand, phone position, and the way the phone covers the face or sightline; do not describe the phone’s brand, model, or screen content.",
+  "pose.fields 必须包含 selfie：主参考是自拍/对镜自拍（手机在手中、手机入镜或明显由自己持机拍摄）时填“是”；否则填“否”。selfie 只属于 pose 类型。": "The pose.fields object must include selfie: set it to “Yes” when the primary reference is a selfie or mirror selfie (the phone is held, in frame, or the shot is visibly taken by the subject); otherwise set it to “No”. selfie belongs only to the pose type.",
+  "自拍姿势：保留一部中性、无品牌、无文字、无屏幕内容的手机模型；持机手、手机位置、遮挡关系和姿态以主参考为准。手机是姿势道具，不描述或绘制手机品牌、型号和屏幕内容。": "Selfie pose: keep one neutral, unbranded phone model with no text or screen content; the phone-holding hand, phone position, occlusion, and posture follow the primary reference. The phone is a pose prop; do not describe or draw its brand, model, or screen content.",
+  "除自拍姿势所需的手机模型外，人偶手里不要拿任何其他东西；不出现工牌、挂绳、工作牌、平板、书、杯子、包或任何其他道具。": "Except for the phone model required by the selfie pose, put nothing else in the mannequin’s hands. Do not show ID badges, lanyards, work badges, tablets, books, cups, bags, or any other props.",
+  "最终检查：除自拍姿势所需的手机模型外，不出现工牌、挂绳、工作牌、平板、书、杯子、包或任何其他手持道具；即使参考图或资料提到，也不要画出来。": "Final check: Except for the phone model required by the selfie pose, do not show ID badges, lanyards, work badges, tablets, books, cups, bags, or any other handheld props, even if they appear in the reference images or are mentioned in the information provided.",
+  "自拍姿势：保留姿势素材中的手机（中性、无品牌、无文字、无屏幕内容）和持机手；手机是姿势的一部分，不得添加其他手持道具。": "Selfie pose: keep the phone from the pose asset (neutral, unbranded, no text, no screen content) and the phone-holding hand; the phone is part of the pose. Do not add any other handheld props.",
+  "自拍": "Selfie"
 }
 
 export function normalizePromptLanguage(value) {
@@ -244,6 +252,17 @@ function collagePrimaryRule(lang) {
   return normalizePromptLanguage(lang) === 'en'
     ? 'If a reference image is a multi-panel collage, treat the leftmost/first panel as the primary pose, camera-angle, and composition reference. Use the other panels only to cross-check the same character’s hairstyle, outfit, and shoe details; do not combine multiple poses.'
     : '如果参考图是多格拼图，以最左侧第一格作为姿势、机位和构图的主参考；其他格只用于交叉确认同一角色的发型、服装、鞋履细节，不要合并多个姿势。'
+}
+
+export function isSelfiePoseAsset(asset) {
+  if (!asset || typeof asset !== 'object') return false
+  const flag = String(asset?.fields?.selfie || '').trim().toLowerCase()
+  if (['是', 'yes', 'true', '1', '自拍', 'selfie'].includes(flag)) return true
+  if (['否', 'no', 'false', '0', '非自拍', 'not selfie', 'not a selfie', 'non-selfie'].includes(flag)) return false
+  const haystack = [asset.name, asset.nameEn, asset.desc, asset.prompt, asset.fields?.pose, asset.fields?.camera]
+    .filter(Boolean)
+    .join(' ')
+  return /(自拍|对镜|镜面|selfie|smartphone|phone|手机)/i.test(haystack)
 }
 
 export function blankProfile() {
@@ -455,6 +474,7 @@ export const ASSET_FIELD_DEFS = {
     { key: 'camera', label: '机位' },
     { key: 'framing', label: '构图' },
     { key: 'mood', label: '情绪' },
+    { key: 'selfie', label: '自拍' },
   ],
 }
 
@@ -463,11 +483,12 @@ export function buildAssetAnalysisPrompt(lang = 'zh') {
     '分析附件里的成年人物参考图（可能是同一角色的多张图），提取发型、服装、鞋履、姿势四类素材，供角色设计库复用。',
     '忽略图上的身高尺、文字、边框、水印和其他排版，只看人物本身；如果有多人，只分析画面主体那一个人。',
     '只描述画面里能确认的内容，不编造品牌、材质、版型或看不见的细节；不要复制品牌标志、文字或徽章。',
-    '忽略人物身上的工牌、挂绳、工作牌、平板、书、手机、杯子、包和手持道具；不要把它们的名称写进发型、服装、鞋履或姿势字段，也不要把它们当作服装的一部分。',
+    '忽略人物身上的工牌、挂绳、工作牌、平板、书、杯子、包和与造型无关的手持道具；不要把它们写进发型、服装、鞋履或姿势字段，也不要把它们当作服装的一部分。自拍/对镜自拍是例外：保留手机作为姿势的一部分，在 pose 字段描述持机手、手机位置和自拍姿态，selfie 字段填“是”；其他类型仍不要写入手机。不要描述手机品牌、型号或屏幕内容。',
     '服装和鞋履在参考图里通常是一体的：服装的 desc、prompt 和 fields 可以描述整套造型里的鞋履，因为服装素材图会和鞋一起展示；鞋履另外单独提取一份，用于角色图里替换。',
     '鞋履这一类只描述鞋子本身（鞋型、鞋头、鞋跟、材质、颜色、结构、细节、袜饰）；如果参考图没有露出鞋子，鞋履写“未露出鞋履”，不要编造具体款式。',
     '第一张附件是主参考：姿势、机位和构图以第一张为准；其他附件只用于交叉确认同一角色的脸、发型、服装和鞋履细节，不要用其他图替换主参考的姿势。',
-    '姿势只描述身体姿态，不描述手里拿着什么。',
+    '姿势一般只描述身体姿态，不描述手里拿着什么；自拍/对镜自拍例外：描述持机手、手机位置及手机对脸/视线的遮挡，不写手机品牌、型号或屏幕内容。',
+    'pose.fields 必须包含 selfie：主参考是自拍/对镜自拍（手机在手中、手机入镜或明显由自己持机拍摄）时填“是”；否则填“否”。selfie 只属于 pose 类型。',
     '参考图可能是角色卡或拼图；只提取其中一套最完整的发型、服装、鞋履和姿势。',
     '每类给出：中文短名 name、英文短名 nameEn、整理后的中文描述 desc、可直接复用的英文 prompt 片段、标签 tags，以及 fields 里的结构化字段。',
     '英文 prompt 用逗号分隔的短语，只描述该类；发型、服装和鞋履不要带入人物身份、背景和画质词；姿势可以保留机位词。',
@@ -497,6 +518,7 @@ function buildAssetImagePromptRaw(type, asset, lang = 'zh') {
     ...lines,
   ].filter((line) => !line.endsWith('：'))
   const finalCheck = '最终检查：不出现工牌、挂绳、工作牌、平板、书、手机、杯子、包或任何手持道具；即使参考图或资料提到，也不要画出来。'
+  const selfieFinalCheck = '最终检查：除自拍姿势所需的手机模型外，不出现工牌、挂绳、工作牌、平板、书、杯子、包或任何其他手持道具；即使参考图或资料提到，也不要画出来。'
 
   if (type === 'hair') {
     return [
@@ -542,23 +564,30 @@ function buildAssetImagePromptRaw(type, asset, lang = 'zh') {
     ].join('\n')
   }
 
+  const selfie = isSelfiePoseAsset(asset)
   return [
     '生成一张 3:4 竖版、暖白背景的姿势素材库展示图。',
     '以附件第一张（主参考）的姿势、机位和构图为唯一姿势依据；其他参考图只用于确认同一个人。用一具中性、哑光灰、无五官的关节人偶复刻主参考的姿势，全身入画。',
     '清楚展示重心、四肢角度、手部位置、身体朝向和镜头视角；按资料的机位和构图。',
     '人偶没有头发、脸、服装身份或皮肤；不强调性别和解剖细节，肩、胸、腰、胯保持简洁平滑。',
-    '人偶手里不要拿任何东西；不出现工牌、挂绳、工作牌、平板、书、手机、杯子、包或任何道具。',
+    ...(selfie ? [
+      '自拍姿势：保留一部中性、无品牌、无文字、无屏幕内容的手机模型；持机手、手机位置、遮挡关系和姿态以主参考为准。手机是姿势道具，不描述或绘制手机品牌、型号和屏幕内容。',
+      '除自拍姿势所需的手机模型外，人偶手里不要拿任何其他东西；不出现工牌、挂绳、工作牌、平板、书、杯子、包或任何其他道具。',
+    ] : [
+      '人偶手里不要拿任何东西；不出现工牌、挂绳、工作牌、平板、书、手机、杯子、包或任何道具。',
+    ]),
     '只参考姿势；不同参考图之间的差异以最清晰、最完整的一张为准；不要复制参考图的人物、服装、背景、文字、排版、身高尺或边框。',
     collagePrimaryRule(lang),
     '暖白无缝背景，柔和均匀的棚拍光，轮廓清晰，主体居中。',
     '不要文字、水印、logo、品牌标志、签名或额外道具。',
     ...tail,
-    finalCheck,
+    selfie ? selfieFinalCheck : finalCheck,
   ].join('\n')
 }
 
-export function buildAssetCodexInstruction(type, prompt) {
+export function buildAssetCodexInstruction(type, prompt, options = {}) {
   const label = ({ hair: 'hairstyle', outfit: 'outfit', shoe: 'footwear', pose: 'pose' })[type] || 'asset'
+  const keepPhone = type === 'pose' && Boolean(options?.keepPhone)
   return [
     'You are an image generation worker.',
     'Use the image generation tool exactly once to produce one image.',
@@ -567,7 +596,9 @@ export function buildAssetCodexInstruction(type, prompt) {
     'After generating the image, reply with only the absolute path of the generated image.',
     'The attached images are references for the ' + label + ', all of the same character. Use them only for the ' + label + '; do not preserve the person, face, skin, background, text, or layout. Do not copy any logo, brand mark, or watermark.',
     label === 'pose' ? 'For pose assets, the first attached image is the pose reference; use the others only to confirm the same person.' : 'Use all attached images to confirm the same character and the requested details.',
-    'Do not include badges, lanyards, work passes, tablets, books, phones, bags, cups, or any hand-held props. Do not copy objects the reference person is holding or wearing for work.',
+    keepPhone
+      ? 'Do not include badges, lanyards, work passes, tablets, books, bags, cups, or any hand-held props except the single neutral, unbranded phone explicitly requested for the selfie pose. Do not copy objects the reference person is holding or wearing for work.'
+      : 'Do not include badges, lanyards, work passes, tablets, books, phones, bags, cups, or any hand-held props. Do not copy objects the reference person is holding or wearing for work.',
     '',
     'Image prompt:',
     prompt,
@@ -671,6 +702,7 @@ export function buildRenderPrompt({ hasReference = false, hasAssetReferences = f
   else lines.push('鞋履：如果服装资料自带鞋履，保留它；如果没有服装或鞋履资料，搭配与服装协调的简洁日常鞋；不要赤足，不要只画袜子。')
   if (assets.pose) lines.push('姿势与机位：' + [assets.pose.desc, assets.pose.prompt].filter(Boolean).join('；'))
   else lines.push('姿势与机位：自然站姿或放松的三分之四站姿，全身或七分身可见。')
+  if (assets.pose && isSelfiePoseAsset(assets.pose)) lines.push('自拍姿势：保留姿势素材中的手机（中性、无品牌、无文字、无屏幕内容）和持机手；手机是姿势的一部分，不得添加其他手持道具。')
   if (text(notes)) lines.push('其他信息：' + text(notes))
   lines.push('场景与光线：默认简洁自然环境、柔和自然光、真实摄影质感；其他信息指定场景或风格时以其为准。')
   lines.push('不要文字、水印、logo、品牌标志、签名、第二个人、重复人物、错误手指或多余肢体。')

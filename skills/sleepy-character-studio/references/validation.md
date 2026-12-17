@@ -20,7 +20,8 @@ Run these checks before reporting success. Re-read the actual files after writin
   - outfit: `pieces`, `layers`, `fabrics`, `details`, `palette` are arrays; others strings.
   - shoe: `details` array; others strings.
   - pose: four strings.
-- Cross-check against the images: no invented details; props like phones/badges are absent; shoes not visible are marked "未露出鞋履"; the pose comes from the primary/leftmost panel only.
+- Cross-check against the images: no invented details; phones/badges/props are absent except a selfie pose’s phone (see below); shoes not visible are marked "未露出鞋履"; the pose comes from the primary/leftmost panel only.
+- Pose `selfie` is present and set (`是`/`Yes` for a selfie/mirror-selfie primary reference, otherwise `否`/`No`). A selfie pose includes the phone-holding hand/phone position in its pose description, and the pose image prompt allows one neutral, unbranded phone; hair/outfit/shoe still exclude phones. Non-selfie pose prompts still forbid phones and all other props.
 - The English prompt is type-only; pose may include camera; other types have no identity/background/quality words. Adult/safe wording is intact.
 
 ## After writing a record

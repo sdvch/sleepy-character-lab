@@ -21,7 +21,7 @@ If you can read JavaScript but cannot execute it, copy the relevant builder's st
 - All reference images for one character are the same person. Reconcile differences using the clearest consistent features; never treat references as different people or average them into a stranger.
 - Keep the first reference as primary. A single multi-panel image uses the **leftmost/first panel** as the primary pose/camera/composition reference; other panels only confirm details. Never combine poses.
 - Only describe what is visible. Never invent hairstyle parts, fabric, cut, brand, or hidden shoes.
-- Ignore and exclude phones, badges, lanyards, tablets, books, cups, bags and other handheld/work props from all descriptions, prompts and images — even when a reference image shows them.
+- Ignore and exclude phones, badges, lanyards, tablets, books, cups, bags and other handheld/work props from all descriptions, prompts and images — even when a reference image shows them. **Exception:** a selfie/mirror-selfie pose keeps its phone as part of the pose: describe the phone-holding hand and position in `pose`, set `pose.fields.selfie` to `是`/`Yes`, and model a neutral, unbranded, text-free, screenless phone in the pose asset and in a render using that selfie pose. Do not put the phone in hair/outfit/shoe assets.
 - Adult only; fully clothed; non-sexualized. Do not copy logos, brand marks, watermarks, text or layouts from references.
 - Do not add a second person, a grid or card UI unless the chosen card template calls for its own multi-view layout.
 - Keep prompts under `maxPromptChars`; do not pad them with repeated rules.
@@ -46,14 +46,14 @@ All three use the same reference-identity rules: all views are the same person; 
 
 `buildAssetAnalysisPrompt` asks for four asset types from the same character references:
 
-- Ignore overlays (height rulers, text, borders, watermarks, layouts) and props.
+- Ignore overlays (height rulers, text, borders, watermarks, layouts) and props, except the selfie-pose phone described above.
 - Outfit may include its shoes (the outfit display image shows both); shoe is also extracted separately for later shoe swapping. If shoes are not visible, write "未露出鞋履" and do not invent them.
 - The first attached reference is primary for pose/camera/composition; other references only cross-check identity/details. Pose describes the body pose only — not what the hands hold. If the reference is a card or collage, pick one most complete set; for a single multi-panel image, the leftmost/first panel wins.
-- For each type output `name`, `nameEn`, `desc`, `prompt`, `tags`, `fields`. The English prompt for hair/outfit/shoe is comma-separated fragments without identity/background/quality terms; pose may include camera terms. The JSON must have no extra properties and must match every field key in `assets.schema.json`.
+- For each type output `name`, `nameEn`, `desc`, `prompt`, `tags`, `fields`. The English prompt for hair/outfit/shoe is comma-separated fragments without identity/background/quality terms; pose may include camera terms. The JSON must have no extra properties and must match every field key in `assets.schema.json`. The pose `fields` include `selfie` (`是`/`Yes` for selfie or mirror-selfie primary references, otherwise `否`/`No`); selfie poses describe the phone-holding hand and phone position in pose, and the pose image prompt keeps a neutral phone as a pose prop.
 
 ## Asset display images
 
-`buildAssetImagePrompt` adds the type-specific display setup. Common requirements: 3:4 vertical, warm-white seamless background, soft even studio light, subject centered, structure and material clear; only the requested asset; no people (except the appropriate mannequin), no text/watermark/logo/signature/extra props; final check for hand-held and work props (badges, lanyards, tablets, books, phones, cups, bags) even if the reference/description mentions them.
+`buildAssetImagePrompt` adds the type-specific display setup. Common requirements: 3:4 vertical, warm-white seamless background, soft even studio light, subject centered, structure and material clear; only the requested asset; no people (except the appropriate mannequin), no text/watermark/logo/signature/extra props; final check for hand-held and work props (badges, lanyards, tablets, books, phones, cups, bags) even if the reference/description mentions them. **Pose exception:** when `pose.fields.selfie` is yes (or the pose name/description clearly says selfie), include one neutral, unbranded, screenless phone in the mannequin’s hand as part of the pose; do not include other props.
 
 - hair: a smooth featureless off-white mannequin head/shoulders in three-quarter front, showing length, part, bangs, layers, colour and texture — no real person, mannequin eyes/nose/mouth/skin texture/body, or hands.
 - outfit: the complete outfit on an invisible/ghost mannequin, front full-body, showing silhouette, layers, fabric, palette and details; include shoes/accessories described as part of the outfit; no human body, face, hair or skin. Do not add details not in the analysis.
@@ -67,7 +67,7 @@ All three use the same reference-identity rules: all views are the same person; 
 - If there is no identity reference but there are assets: use the assets for their types and unify the face/skin/height/body from the text profile; do not treat a mannequin as identity.
 - If there is neither identity nor assets: generate an original adult character unified from the text; with no outfit asset, use simple everyday clothing (e.g. beige knitwear, trousers, shoes), not the card's athletic underwear/shorts.
 - Hair asset supplies hairstyle; outfit asset supplies the full outfit and its shoes unless a separate shoe asset is selected; a selected shoe asset replaces only the shoes and leaves the outfit intact; pose asset supplies pose/camera; otherwise use a relaxed natural stance or three-quarter pose and everyday shoes.
-- Include the character profile summary, notes (scene/light/style), the default simple natural environment and soft natural light when the notes do not specify. No text, watermark, logos, signatures, second person, duplicated people, bad hands or extra limbs. Adult, fully clothed, non-sexual.
+- Include the character profile summary, notes (scene/light/style), the default simple natural environment and soft natural light when the notes do not specify. No text, watermark, logos, signatures, second person, duplicated people, bad hands or extra limbs. Adult, fully clothed, non-sexual. If the selected pose asset is a selfie, retain its neutral phone and phone-holding hand; add no other handheld props.
 - `buildRenderPrompt` handles the has/no reference and has/no asset phrasing; pass those flags correctly.
 
 ## If the host's image tool needs a wrapper

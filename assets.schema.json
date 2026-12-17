@@ -91,12 +91,13 @@
         "fields": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["pose", "camera", "framing", "mood"],
+          "required": ["pose", "camera", "framing", "mood", "selfie"],
           "properties": {
             "pose": { "type": "string" },
             "camera": { "type": "string" },
             "framing": { "type": "string" },
-            "mood": { "type": "string" }
+            "mood": { "type": "string" },
+            "selfie": { "type": "string", "description": "是 / 否；自拍或对镜自拍时保留手机为姿势道具" }
           }
         }
       }

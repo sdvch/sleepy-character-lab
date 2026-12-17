@@ -164,7 +164,7 @@ New asset entries go first in `items` (`unshift`) and counts/timestamps update. 
   - hair: `length`, `bangs`, `texture`, `color`, `styling` (strings)
   - outfit: `silhouette` (string); `pieces`, `layers`, `fabrics`, `details`, `palette` (string arrays)
   - shoe: `style`, `toe`, `heel`, `material`, `color` (strings); `details` (string array)
-  - pose: `pose`, `camera`, `framing`, `mood` (strings)
+  - pose: `pose`, `camera`, `framing`, `mood`, `selfie` (strings); `selfie` is `是`/`Yes` for a selfie or mirror-selfie pose, otherwise `否`/`No`
 - `name`, `nameEn`, `desc`, `prompt`, `tags`, `fields` come from the analysis; preserve them unless the user asked to edit. Do not add arbitrary keys to `fields`.
 
 ## ID and file rules

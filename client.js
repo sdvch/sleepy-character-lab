@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useRef } = React
 
     const NS = 'characterLab'
-    const CLIENT_VERSION = '2.10.2'
+    const CLIENT_VERSION = '2.11.0'
     const PANEL_ID = 'character-lab'
     const API = '/plugin/sleepy-character-lab/api'
     const MAX_REFERENCE_IMAGES = 6
@@ -382,6 +382,7 @@ window.__ModuleLoader__.load({
   "机位": "Camera angle",
   "构图": "Composition",
   "情绪": "Mood",
+  "自拍": "Selfie",
   "请先上传参考图": "Upload a reference image first",
   "参考图不存在，请重新上传": "Reference image not found; upload it again",
   "缺少提示词": "Prompt is required",

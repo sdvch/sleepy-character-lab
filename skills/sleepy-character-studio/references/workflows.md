@@ -46,7 +46,7 @@ This task is text/vision only — no image generation is needed.
 2. Use `buildAssetAnalysisPrompt(lang)` with the source images attached in their intended order. The first source is primary. For a single multi-panel image, the **leftmost/first panel** is the primary pose/camera/composition reference; other panels only confirm hairstyle, outfit and shoe details. Never merge multiple poses.
 3. The result must match `assets.schema.json`: `summary` plus `hair`, `outfit`, `shoe`, `pose`. Each type has `name`, `nameEn`, `desc`, `prompt`, `tags`, `fields`. `fields` must use exactly the field keys in the schema.
    - Analyze only what is visible; do not invent brands, fabric, cuts or hidden details.
-   - Ignore phones, badges, lanyards, tablets, books, cups, bags and other handheld/work props in the analysis and prompts.
+   - Ignore phones, badges, lanyards, tablets, books, cups, bags and other handheld/work props in the analysis and prompts. **Selfie exception:** for a selfie/mirror-selfie primary reference, keep the phone as part of the pose — put the phone-holding hand/phone position in the pose description, set `pose.fields.selfie` to `是`/`Yes`, and keep the phone only in pose assets/renders, not in hair/outfit/shoe assets. Non-selfie poses set `selfie` to `否`/`No`.
    - Outfit may describe its included shoes; shoe describes shoes separately and says "未露出鞋履" when hidden.
    - The English `prompt` is comma-separated fragments for that type only; no identity/background/quality words (for hair/outfit/shoe).
 4. Show or save the structured analysis for review. Do not create asset entries until the user accepts the analysis or asks to generate; in fully autonomous use, proceed but keep the same schema.
@@ -57,7 +57,7 @@ This task is text/vision only — no image generation is needed.
 1. Take the approved analysis type object (for example `analysis.outfit`) and its source list. Use `buildAssetImagePrompt(type, asset, lang)` as the content prompt.
 2. Attach the source reference images:
    - `hair`, `outfit`, `shoe`: all unrelated sources of the same character in order.
-   - `pose`: **only the first source**; pose is copied from the primary reference.
+   - `pose`: **only the first source**; pose is copied from the primary reference. If it is a selfie pose, keep a neutral unbranded smartphone in the mannequin’s hand as part of the pose; otherwise no phone.
    - If using a single collage, the source prompt's leftmost/first-panel rule applies.
 3. Generate a single image with the host's image tool. Expected output: 3:4 vertical, warm-white background. Hair uses a smooth featureless off-white mannequin head/shoulders; outfit uses an invisible/ghost mannequin and no person; shoe is a standalone pair with no legs or socks; pose uses a neutral matte-grey featureless jointed mannequin. No text, logo, watermark, border, extra props, mannequins' eyes/face details, or people in the asset image.
 4. Save the result as `<libraryDir>/library/<type>/images/<type>_<timestamp>_<random>.<ext>` and read its real dimensions. Optionally make a smaller thumbnail under `library/<type>/thumbs/` (used by the UI) and set its relative path as `thumb`; otherwise leave `thumb` empty.
