@@ -658,7 +658,7 @@ async function generateImageBytes(instruction, referenceFiles = []) {
     '-c', 'model_reasoning_effort="' + settings.imageReasoningEffort + '"',
     '--skip-git-repo-check',
     '--ephemeral',
-    '-s', 'read-only',
+    '-s', 'workspace-write',
     '-C', workdir,
   ]
   for (const reference of await prepareCodexReferenceFiles(referenceFiles, workdir)) args.push('-i', reference.file)
