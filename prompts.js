@@ -240,6 +240,12 @@ export function localizePrompt(prompt, lang = 'zh', kind = 'general') {
   return result
 }
 
+function collagePrimaryRule(lang) {
+  return normalizePromptLanguage(lang) === 'en'
+    ? 'If a reference image is a multi-panel collage, treat the leftmost/first panel as the primary pose, camera-angle, and composition reference. Use the other panels only to cross-check the same character’s hairstyle, outfit, and shoe details; do not combine multiple poses.'
+    : '如果参考图是多格拼图，以最左侧第一格作为姿势、机位和构图的主参考；其他格只用于交叉确认同一角色的发型、服装、鞋履细节，不要合并多个姿势。'
+}
+
 export function blankProfile() {
   return Object.fromEntries(PROFILE_FIELDS.map((field) => [field.key, '']))
 }
@@ -466,6 +472,7 @@ export function buildAssetAnalysisPrompt(lang = 'zh') {
     '每类给出：中文短名 name、英文短名 nameEn、整理后的中文描述 desc、可直接复用的英文 prompt 片段、标签 tags，以及 fields 里的结构化字段。',
     '英文 prompt 用逗号分隔的短语，只描述该类；发型、服装和鞋履不要带入人物身份、背景和画质词；姿势可以保留机位词。',
     '内容保持中性、非性化；不描述裸露、性行为或未成年人的身体。',
+    collagePrimaryRule(lang),
   ].join('\n'), lang, 'analysis')
 }
 
@@ -477,10 +484,10 @@ function fieldLine(def, value) {
 }
 
 export function buildAssetImagePrompt(type, asset, lang = 'zh') {
-  return localizePrompt(buildAssetImagePromptRaw(type, asset), lang)
+  return localizePrompt(buildAssetImagePromptRaw(type, asset, lang), lang)
 }
 
-function buildAssetImagePromptRaw(type, asset) {
+function buildAssetImagePromptRaw(type, asset, lang = 'zh') {
   const defs = ASSET_FIELD_DEFS[type] || []
   const lines = defs.map((def) => fieldLine(def, asset?.fields?.[def.key])).filter(Boolean)
   const tailLabel = ({ hair: '发型资料：', outfit: '服装资料：', shoe: '鞋履资料：', pose: '姿势资料：' })[type] || '素材资料：'
@@ -542,6 +549,7 @@ function buildAssetImagePromptRaw(type, asset) {
     '人偶没有头发、脸、服装身份或皮肤；不强调性别和解剖细节，肩、胸、腰、胯保持简洁平滑。',
     '人偶手里不要拿任何东西；不出现工牌、挂绳、工作牌、平板、书、手机、杯子、包或任何道具。',
     '只参考姿势；不同参考图之间的差异以最清晰、最完整的一张为准；不要复制参考图的人物、服装、背景、文字、排版、身高尺或边框。',
+    collagePrimaryRule(lang),
     '暖白无缝背景，柔和均匀的棚拍光，轮廓清晰，主体居中。',
     '不要文字、水印、logo、品牌标志、签名或额外道具。',
     ...tail,

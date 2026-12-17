@@ -599,6 +599,14 @@ function normalizeReferenceFiles(value) {
 }
 
 const CODEX_IMAGE_MAX_SIDE = 1024
+const CODEX_IMAGE_MAX_BYTES = 160 * 1024
+const CODEX_IMAGE_ATTEMPTS = [
+  { side: 1024, quality: 72 },
+  { side: 900, quality: 68 },
+  { side: 800, quality: 64 },
+  { side: 700, quality: 60 },
+  { side: 600, quality: 55 },
+]
 
 async function prepareCodexReferenceFiles(referenceFiles, workdir) {
   const references = normalizeReferenceFiles(referenceFiles)
@@ -615,19 +623,24 @@ async function prepareCodexReferenceFiles(referenceFiles, workdir) {
   for (let index = 0; index < references.length; index += 1) {
     const reference = references[index]
     const target = path.join(inputDir, 'ref-' + (index + 1) + '.jpg')
-    try {
-      await runProcess(sips, [
-        '-Z', String(CODEX_IMAGE_MAX_SIDE),
-        '-s', 'format', 'jpeg',
-        '-s', 'formatOptions', '85',
-        reference.file,
-        '--out', target,
-      ], { timeoutMs: 30_000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-      await fs.access(target)
-      prepared.push({ ...reference, file: target, mime: 'image/jpeg' })
-    } catch {
-      prepared.push(reference)
+    let converted = null
+    for (const attempt of CODEX_IMAGE_ATTEMPTS) {
+      try {
+        await runProcess(sips, [
+          '-Z', String(attempt.side),
+          '-s', 'format', 'jpeg',
+          '-s', 'formatOptions', String(attempt.quality),
+          reference.file,
+          '--out', target,
+        ], { timeoutMs: 30_000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+        const info = await fs.stat(target)
+        converted = { file: target, mime: 'image/jpeg' }
+        if (info.size <= CODEX_IMAGE_MAX_BYTES) break
+      } catch {
+        converted = null
+      }
     }
+    prepared.push(converted ? { ...reference, ...converted } : reference)
   }
   return prepared
 }
