@@ -80,7 +80,7 @@ git+https://github.com/sleepy-zone/sleepy-character-lab.git#<完整 commit>
 
 ## 独立 Skill
 
-仓库直接携带一个与工具无关的 **SleepyZone Character Studio** 方法 skill：[`.agents/skills/sleepy-character-studio`](.agents/skills/sleepy-character-studio/SKILL.md)。它随仓库一起提供，不需要安装、全局软链或命令行程序。
+仓库直接携带一个与工具无关的 **SleepyZone Character Studio** 方法 skill：[`skills/sleepy-character-studio`](skills/sleepy-character-studio/SKILL.md)。它随仓库一起提供，不需要安装、全局软链或命令行程序。
 
 这是**方法，不是执行器**：告诉任意 agent 如何读取和安全更新本地角色库、解析参考图、补全资料、制作角色卡、建立素材条目和生成角色图。视觉分析与生图都使用当前 agent 自己的工具，不依赖特定图片后端、模型或外部命令。
 
@@ -91,6 +91,8 @@ git+https://github.com/sleepy-zone/sleepy-character-lab.git#<完整 commit>
 - `allowRemoteImageFetch`、`allowLocalImagePaths`
 
 skill 没有单独配置文件，也不设置模型、超时或执行器参数。其 `references/` 内含数据模型、工作流程、prompt 方法和验证清单；仓库里的 `prompts.js`、`assets.schema.json`、`profile.schema.json` 仍是最权威的 prompt 与 schema 来源。
+
+其他 agent 可按路径加载这个目录。DSH 默认的项目 skill 根目录不包含顶层 `skills`；如果希望 DSH 自动发现，需要把仓库的 `skills` 目录加入 skill provider 的 custom skill directories。
 
 ## 配置
 

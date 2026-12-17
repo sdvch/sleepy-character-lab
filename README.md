@@ -80,7 +80,7 @@ You can render from an uploaded image without a character card, or from text wit
 
 ## Agent skill
 
-The repository carries a tool-agnostic **SleepyZone Character Studio** method skill at [`.agents/skills/sleepy-character-studio`](.agents/skills/sleepy-character-studio/SKILL.md). It lives in the repo itself — no install, global symlink, or CLI is needed. An agent that can read files, inspect images, and generate images can use the same library and workflows as the plugin.
+The repository carries a tool-agnostic **SleepyZone Character Studio** method skill at [`skills/sleepy-character-studio`](skills/sleepy-character-studio/SKILL.md). It lives in the repo itself — no install, global symlink, or CLI is needed. An agent that can read files, inspect images, and generate images can use the same library and workflows as the plugin.
 
 This is a **method, not an executor**. It describes how to read and safely update the local library, analyze references, complete profiles, make character cards, build asset entries, and produce renders using the agent's own vision and image-generation tools. It does not require a particular image backend, model, or command-line program.
 
@@ -91,6 +91,8 @@ The plugin config remains the source of truth for data settings:
 - `allowRemoteImageFetch`, `allowLocalImagePaths`
 
 The skill has no separate config file and does not set model/timeout/executor settings. Its `references/` includes the data model, workflows, prompt method, and validation checks; the repository's `prompts.js`, `assets.schema.json`, and `profile.schema.json` remain the canonical prompt/schema sources.
+
+Agents can load the folder by its path. DSH's default project skill roots do not include a top-level `skills` folder; add this `skills` directory to the skill provider's custom skill directories if you want DSH automatic discovery.
 
 ## Configuration
 
