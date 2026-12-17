@@ -598,6 +598,40 @@ function normalizeReferenceFiles(value) {
   return list.filter((reference) => reference && typeof reference.file === 'string')
 }
 
+const CODEX_IMAGE_MAX_SIDE = 1024
+
+async function prepareCodexReferenceFiles(referenceFiles, workdir) {
+  const references = normalizeReferenceFiles(referenceFiles)
+  if (!references.length || process.platform !== 'darwin') return references
+  const sips = '/usr/bin/sips'
+  try {
+    await fs.access(sips, fsConstants.X_OK)
+  } catch {
+    return references
+  }
+  const inputDir = path.join(workdir, 'codex-refs')
+  await fs.mkdir(inputDir, { recursive: true })
+  const prepared = []
+  for (let index = 0; index < references.length; index += 1) {
+    const reference = references[index]
+    const target = path.join(inputDir, 'ref-' + (index + 1) + '.jpg')
+    try {
+      await runProcess(sips, [
+        '-Z', String(CODEX_IMAGE_MAX_SIDE),
+        '-s', 'format', 'jpeg',
+        '-s', 'formatOptions', '85',
+        reference.file,
+        '--out', target,
+      ], { timeoutMs: 30_000, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      await fs.access(target)
+      prepared.push({ ...reference, file: target, mime: 'image/jpeg' })
+    } catch {
+      prepared.push(reference)
+    }
+  }
+  return prepared
+}
+
 async function generateImageBytes(instruction, referenceFiles = []) {
   const settings = getSettings()
   const root = generatedRoot()
@@ -614,7 +648,7 @@ async function generateImageBytes(instruction, referenceFiles = []) {
     '-s', 'read-only',
     '-C', workdir,
   ]
-  for (const reference of normalizeReferenceFiles(referenceFiles)) args.push('-i', reference.file)
+  for (const reference of await prepareCodexReferenceFiles(referenceFiles, workdir)) args.push('-i', reference.file)
   args.push('--', instruction)
   try {
     const result = await runProcess(command, args, {
@@ -707,7 +741,7 @@ async function runJsonCompletion(prompt, schemaName, timeoutMs, referenceFiles =
     '-s', 'read-only',
     '-C', workdir,
   ]
-  for (const reference of normalizeReferenceFiles(referenceFiles)) args.push('-i', reference.file)
+  for (const reference of await prepareCodexReferenceFiles(referenceFiles, workdir)) args.push('-i', reference.file)
   args.push(
     '--output-schema', schemaPath,
     '-o', outFile,
@@ -1135,6 +1169,7 @@ async function analyzeAssetReference(referenceImageIds, lang = 'zh') {
   const schemaPath = path.join(workdir, 'assets.schema.json')
   await fs.writeFile(schemaPath, schemaSource)
   const command = await resolveCodexCommand()
+  const preparedSources = await prepareCodexReferenceFiles(sources, workdir)
   const args = [
     'exec',
     '-m', settings.analysisModel,
@@ -1143,7 +1178,7 @@ async function analyzeAssetReference(referenceImageIds, lang = 'zh') {
     '--ephemeral',
     '-s', 'read-only',
     '-C', workdir,
-    ...sources.flatMap((source) => ['-i', source.file]),
+    ...preparedSources.flatMap((source) => ['-i', source.file]),
     '--output-schema', schemaPath,
     '-o', outFile,
     '--', buildAssetAnalysisPrompt(lang),

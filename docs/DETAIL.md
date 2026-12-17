@@ -111,6 +111,8 @@ SleepyZone Character Studio（角色工坊）在 DeepSeek Harness 里做三件�
 
 最近生成最多显示 8 张；生成记录存在 `library.json` 的 `renders` 里，图片存在 `images/`。
 
+传给 Codex 的参考图会先缩到最长边 1024px 的 JPEG（原始文件不变），避免大尺寸参考图触发 Codex 图片输入断流。
+
 ## 本地数据
 
 ```text

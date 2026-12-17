@@ -145,6 +145,7 @@ Use a clean test library while developing; do not run generation against real ch
 - No API key is stored; generation uses your local Codex login.
 - Adult characters only; no nudity, sexualization, or explicit content.
 - Only use reference images you have the right to use.
+- Reference images sent to Codex are downscaled to at most 1024px JPEG for reliable image input; the original files in the library are unchanged.
 - Early-stage project: one current card per character; multiple reference images are supported; asset metadata is not editable after ingest; no cloud sync.
 
 ## License
