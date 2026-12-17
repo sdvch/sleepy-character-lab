@@ -4,10 +4,10 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const createElement = React.createElement
     const h = (type, props, ...children) => createElement(type, translateProps(props), ...children.map(translateChild))
-    const { useState, useEffect, useRef } = React
+    const { useState, useEffect, useRef, useCallback } = React
 
     const NS = 'characterLab'
-    const CLIENT_VERSION = '2.11.0'
+    const CLIENT_VERSION = '2.12.0'
     const PANEL_ID = 'character-lab'
     const API = '/plugin/sleepy-character-lab/api'
     const MAX_REFERENCE_IMAGES = 6
@@ -1340,6 +1340,126 @@ window.__ModuleLoader__.load({
       if (!response.ok && response.status !== 404) throw new Error('图片删除失败（HTTP ' + response.status + '）')
     }
 
+
+    // -----------------------------------------------------------------------
+    // Studio UI state that survives the main-panel unmount.
+    // The DSH main slot unmounts Character Studio when another sidebar tab or
+    // session is selected.  React state in the component is therefore too
+    // short-lived: keep the workspace state in this module-scoped store and
+    // subscribe to it.  Setters and async operation callbacks keep working
+    // after unmount, and a remount sees the latest state and operation result.
+    // -----------------------------------------------------------------------
+    const STUDIO_STATE = { lab: {}, assets: {}, render: {} }
+    const STUDIO_STATE_LISTENERS = new Map()
+    const STUDIO_SCROLL_POSITIONS = new Map()
+    let studioLibrarySaveTimer = null
+    let studioLibrarySaveLatest = null
+    let studioLibrarySaveChain = Promise.resolve()
+    let studioLibrarySaveError = null
+
+    function studioScope(scope) {
+      return STUDIO_STATE[scope] || (STUDIO_STATE[scope] = {})
+    }
+
+    function studioStateKey(scope, key) {
+      return scope + ':' + key
+    }
+
+    function readStudioState(scope, key) {
+      return studioScope(scope)[key]
+    }
+
+    function notifyStudioState(scope, key) {
+      const listeners = STUDIO_STATE_LISTENERS.get(studioStateKey(scope, key))
+      if (!listeners) return
+      for (const listener of [...listeners]) listener()
+    }
+
+    function writeStudioState(scope, key, value) {
+      const cache = studioScope(scope)
+      if (Object.is(cache[key], value)) return
+      cache[key] = value
+      notifyStudioState(scope, key)
+    }
+
+    function useStudioState(scope, key, initial) {
+      const cache = studioScope(scope)
+      if (!(key in cache)) cache[key] = typeof initial === 'function' ? initial() : initial
+      const [, bump] = useState(0)
+      useEffect(() => {
+        const stateKey = studioStateKey(scope, key)
+        let listeners = STUDIO_STATE_LISTENERS.get(stateKey)
+        if (!listeners) {
+          listeners = new Set()
+          STUDIO_STATE_LISTENERS.set(stateKey, listeners)
+        }
+        const listener = () => bump((value) => value + 1)
+        listeners.add(listener)
+        // Catch an async result that landed between render and subscription.
+        listener()
+        return () => {
+          listeners.delete(listener)
+          if (!listeners.size) STUDIO_STATE_LISTENERS.delete(stateKey)
+        }
+      }, [scope, key])
+      const setter = useCallback((next) => {
+        const current = studioScope(scope)[key]
+        const value = typeof next === 'function' ? next(current) : next
+        if (Object.is(value, current)) return
+        studioScope(scope)[key] = value
+        if (scope === 'lab' && key === 'store' && value) scheduleLibrarySave(value)
+        notifyStudioState(scope, key)
+      }, [scope, key])
+      return [cache[key], setter]
+    }
+
+    function scheduleLibrarySave(value) {
+      studioLibrarySaveLatest = value
+      if (studioLibrarySaveTimer) clearTimeout(studioLibrarySaveTimer)
+      studioLibrarySaveTimer = setTimeout(() => {
+        studioLibrarySaveTimer = null
+        flushLibrarySave().catch(() => {})
+      }, 500)
+    }
+
+    async function flushLibrarySave() {
+      if (studioLibrarySaveTimer) {
+        clearTimeout(studioLibrarySaveTimer)
+        studioLibrarySaveTimer = null
+      }
+      const value = studioLibrarySaveLatest
+      if (!value) {
+        await studioLibrarySaveChain
+        return
+      }
+      studioLibrarySaveLatest = null
+      writeStudioState('lab', 'saveState', 'saving')
+      const run = studioLibrarySaveChain.then(() => putLibrary(value))
+      studioLibrarySaveChain = run.catch(() => {})
+      try {
+        await run
+        studioLibrarySaveError = null
+        if (!studioLibrarySaveLatest) writeStudioState('lab', 'saveState', 'saved')
+      } catch (error) {
+        studioLibrarySaveError = error
+        writeStudioState('lab', 'saveState', 'error')
+        if (!studioLibrarySaveLatest) scheduleLibrarySave(value)
+        throw error
+      }
+    }
+
+    async function waitForPendingLibrarySave() {
+      if (studioLibrarySaveTimer) {
+        clearTimeout(studioLibrarySaveTimer)
+        studioLibrarySaveTimer = null
+        await flushLibrarySave().catch(() => {})
+      } else {
+        await studioLibrarySaveChain
+      }
+      if (studioLibrarySaveError) throw studioLibrarySaveError
+      await studioLibrarySaveChain
+    }
+
     function readReferenceIds(raw) {
       const ids = []
       const push = (id) => {
@@ -1831,39 +1951,44 @@ window.__ModuleLoader__.load({
     }
 
     function AssetsPage({ notify, onCount, active, settings = DEFAULT_SETTINGS }) {
-      const [data, setData] = useState(null)
-      const [loaded, setLoaded] = useState(false)
-      const [loadError, setLoadError] = useState('')
-      const [subTab, setSubTab] = useState('ingest')
-      const [refIds, setRefIds] = useState([])
-      const [refUrl, setRefUrl] = useState('')
-      const [urlInput, setUrlInput] = useState('')
-      const [fetching, setFetching] = useState(false)
-      const [uploading, setUploading] = useState(false)
-      const [analyzing, setAnalyzing] = useState(false)
-      const [analysis, setAnalysis] = useState(null)
-      const [drafts, setDrafts] = useState(null)
-      const [selected, setSelected] = useState({ hair: true, outfit: true, shoe: true, pose: true })
-      const [status, setStatus] = useState({})
-      const [errors, setErrors] = useState({})
-      const [generatingAll, setGeneratingAll] = useState(false)
-      const [filter, setFilter] = useState('all')
-      const [query, setQuery] = useState('')
-      const [detail, setDetail] = useState(null)
-      const [previewImage, setPreviewImage] = useState(null)
-      const [libraryDir, setLibraryDir] = useState('')
-      const [dragging, setDragging] = useState(false)
+      const [data, setData] = useStudioState('assets', 'data', null)
+      const [loaded, setLoaded] = useStudioState('assets', 'loaded', false)
+      const [loadError, setLoadError] = useStudioState('assets', 'loadError', '')
+      const [subTab, setSubTab] = useStudioState('assets', 'subTab', 'ingest')
+      const [refIds, setRefIds] = useStudioState('assets', 'refIds', [])
+      const [refUrl, setRefUrl] = useStudioState('assets', 'refUrl', '')
+      const [urlInput, setUrlInput] = useStudioState('assets', 'urlInput', '')
+      const [fetching, setFetching] = useStudioState('assets', 'fetching', false)
+      const [uploading, setUploading] = useStudioState('assets', 'uploading', false)
+      const [analyzing, setAnalyzing] = useStudioState('assets', 'analyzing', false)
+      const [analysis, setAnalysis] = useStudioState('assets', 'analysis', null)
+      const [drafts, setDrafts] = useStudioState('assets', 'drafts', null)
+      const [selected, setSelected] = useStudioState('assets', 'selected', { hair: true, outfit: true, shoe: true, pose: true })
+      const [status, setStatus] = useStudioState('assets', 'status', {})
+      const [errors, setErrors] = useStudioState('assets', 'errors', {})
+      const [generatingAll, setGeneratingAll] = useStudioState('assets', 'generatingAll', false)
+      const [filter, setFilter] = useStudioState('assets', 'filter', 'all')
+      const [query, setQuery] = useStudioState('assets', 'query', '')
+      const [detail, setDetail] = useStudioState('assets', 'detail', null)
+      const [previewImage, setPreviewImage] = useStudioState('assets', 'previewImage', null)
+      const [libraryDir, setLibraryDir] = useStudioState('assets', 'libraryDir', '')
+      const [dragging, setDragging] = useStudioState('assets', 'dragging', false)
       const fileInput = useRef(null)
 
       const loadData = async () => {
+        const before = readStudioState('assets', 'data')
         const response = await fetch(API + '/assets', {
           credentials: 'same-origin',
           headers: { accept: 'application/json' },
         })
         if (!response.ok) throw new Error('无法读取素材库（HTTP ' + response.status + '）')
         const payload = await response.json()
-        setData(payload.types || {})
-        setLibraryDir(payload.libraryDir || '')
+        const after = readStudioState('assets', 'data')
+        if (before === after) {
+          setData(payload.types || {})
+          setLibraryDir(payload.libraryDir || '')
+        }
+        setLoadError('')
         setLoaded(true)
       }
 
@@ -2611,23 +2736,24 @@ window.__ModuleLoader__.load({
     }
 
     function RenderPage({ characters, renders, onAddRender, onDeleteRender, notify, active, settings = DEFAULT_SETTINGS }) {
-      const [assetData, setAssetData] = useState(null)
-      const [assetsLoading, setAssetsLoading] = useState(false)
-      const [assetsError, setAssetsError] = useState('')
-      const [characterId, setCharacterId] = useState(null)
-      const [uploadId, setUploadId] = useState(null)
-      const [sourceMode, setSourceMode] = useState('character')
-      const [selected, setSelected] = useState({ hair: null, outfit: null, shoe: null, pose: null })
-      const [notes, setNotes] = useState('')
-      const [generating, setGenerating] = useState(false)
-      const [uploading, setUploading] = useState(false)
-      const [dragging, setDragging] = useState(false)
-      const [assetTab, setAssetTab] = useState('hair')
-      const [activeRenderId, setActiveRenderId] = useState(null)
-      const [previewImage, setPreviewImage] = useState(null)
+      const [assetData, setAssetData] = useStudioState('render', 'assetData', null)
+      const [assetsLoading, setAssetsLoading] = useStudioState('render', 'assetsLoading', false)
+      const [assetsError, setAssetsError] = useStudioState('render', 'assetsError', '')
+      const [characterId, setCharacterId] = useStudioState('render', 'characterId', null)
+      const [uploadId, setUploadId] = useStudioState('render', 'uploadId', null)
+      const [sourceMode, setSourceMode] = useStudioState('render', 'sourceMode', 'character')
+      const [selected, setSelected] = useStudioState('render', 'selected', { hair: null, outfit: null, shoe: null, pose: null })
+      const [notes, setNotes] = useStudioState('render', 'notes', '')
+      const [generating, setGenerating] = useStudioState('render', 'generating', false)
+      const [uploading, setUploading] = useStudioState('render', 'uploading', false)
+      const [dragging, setDragging] = useStudioState('render', 'dragging', false)
+      const [assetTab, setAssetTab] = useStudioState('render', 'assetTab', 'hair')
+      const [activeRenderId, setActiveRenderId] = useStudioState('render', 'activeRenderId', null)
+      const [previewImage, setPreviewImage] = useStudioState('render', 'previewImage', null)
       const fileInput = useRef(null)
 
       const loadAssets = async () => {
+        const before = readStudioState('render', 'assetData')
         setAssetsLoading(true)
         setAssetsError('')
         try {
@@ -2637,7 +2763,7 @@ window.__ModuleLoader__.load({
           })
           if (!response.ok) throw new Error('无法读取素材库（HTTP ' + response.status + '）')
           const payload = await response.json()
-          setAssetData(payload.types || {})
+          if (before === readStudioState('render', 'assetData')) setAssetData(payload.types || {})
         } catch (error) {
           setAssetsError(error.message || '无法读取素材库')
         } finally {
@@ -3245,34 +3371,34 @@ window.__ModuleLoader__.load({
     }
 
     function LabPage() {
-      const [store, setStore] = useState(null)
-      const [settings, setSettings] = useState(DEFAULT_SETTINGS)
-      const [loaded, setLoaded] = useState(false)
-      const [loadError, setLoadError] = useState('')
-      const [view, setView] = useState('list')
-      const [selectedId, setSelectedId] = useState(null)
-      const [step, setStep] = useState(1)
-      const [cardTemplate, setCardTemplate] = useState('classic')
-      const [cardTemplateHover, setCardTemplateHover] = useState(null)
-      const [charFilter, setCharFilter] = useState('all')
-      const [compact, setCompact] = useState(false)
-      const [charQuery, setCharQuery] = useState('')
-      const [tab, setTab] = useState('card')
-      const [assetCount, setAssetCount] = useState(0)
-      const [previewImage, setPreviewImage] = useState(null)
-      const [toast, setToast] = useState('')
-      const [saveState, setSaveState] = useState('saved')
-      const [uploading, setUploading] = useState(false)
-      const [generating, setGenerating] = useState(false)
-      const [generatingReference, setGeneratingReference] = useState(false)
-      const [completing, setCompleting] = useState(false)
-      const [importing, setImporting] = useState(false)
-      const [dragging, setDragging] = useState(false)
-      const [refMode, setRefMode] = useState('upload')
-      const [refPrompt, setRefPrompt] = useState('')
-      const [pathInput, setPathInput] = useState('')
+      const [store, setStore] = useStudioState('lab', 'store', null)
+      const [settings, setSettings] = useStudioState('lab', 'settings', DEFAULT_SETTINGS)
+      const [loaded, setLoaded] = useStudioState('lab', 'loaded', false)
+      const [loadError, setLoadError] = useStudioState('lab', 'loadError', '')
+      const [view, setView] = useStudioState('lab', 'view', 'list')
+      const [selectedId, setSelectedId] = useStudioState('lab', 'selectedId', null)
+      const [step, setStep] = useStudioState('lab', 'step', 1)
+      const [cardTemplate, setCardTemplate] = useStudioState('lab', 'cardTemplate', 'classic')
+      const [cardTemplateHover, setCardTemplateHover] = useStudioState('lab', 'cardTemplateHover', null)
+      const [charFilter, setCharFilter] = useStudioState('lab', 'charFilter', 'all')
+      const [compact, setCompact] = useStudioState('lab', 'compact', false)
+      const [charQuery, setCharQuery] = useStudioState('lab', 'charQuery', '')
+      const [tab, setTab] = useStudioState('lab', 'tab', 'card')
+      const [assetCount, setAssetCount] = useStudioState('lab', 'assetCount', 0)
+      const [previewImage, setPreviewImage] = useStudioState('lab', 'previewImage', null)
+      const [toast, setToast] = useStudioState('lab', 'toast', '')
+      const [saveState, setSaveState] = useStudioState('lab', 'saveState', 'saved')
+      const [uploading, setUploading] = useStudioState('lab', 'uploading', false)
+      const [generating, setGenerating] = useStudioState('lab', 'generating', false)
+      const [generatingReference, setGeneratingReference] = useStudioState('lab', 'generatingReference', false)
+      const [completing, setCompleting] = useStudioState('lab', 'completing', false)
+      const [importing, setImporting] = useStudioState('lab', 'importing', false)
+      const [dragging, setDragging] = useStudioState('lab', 'dragging', false)
+      const [refMode, setRefMode] = useStudioState('lab', 'refMode', 'upload')
+      const [refPrompt, setRefPrompt] = useStudioState('lab', 'refPrompt', '')
+      const [pathInput, setPathInput] = useStudioState('lab', 'pathInput', '')
       const root = useRef(null)
-      const scrollPositions = useRef(new Map())
+      const scrollPositions = useRef(STUDIO_SCROLL_POSITIONS)
       const toastTimer = useRef(null)
       const fileInput = useRef(null)
       const pasteHandler = useRef(null)
@@ -3298,38 +3424,35 @@ window.__ModuleLoader__.load({
         let alive = true
         ;(async () => {
           try {
-            const [data, config] = await Promise.all([fetchLibrary(), fetchConfig()])
+            const config = await fetchConfig()
             const promptModule = await import(API + '/prompts.js?v=' + (config.version || CLIENT_VERSION))
             if (!alive) return
             setSettings(config)
             prompts = promptModule
-            const next = normalizeStore(data)
-            setStore(next)
+            await waitForPendingLibrarySave()
+            const before = readStudioState('lab', 'store')
+            const data = await fetchLibrary()
+            const after = readStudioState('lab', 'store')
+            if (!alive) return
+            // Do not overwrite a card/reference/render change that completed
+            // while this refresh was in flight.  Otherwise pick up the latest
+            // host library (including changes made outside this panel).
+            if (before === after) setStore(normalizeStore(data))
+            setLoadError('')
             setLoaded(true)
           } catch (e) {
             if (alive) {
-              setLoadError(e.message || '无法读取本地库')
+              if (readStudioState('lab', 'store')) {
+                notify('本地库刷新失败：' + (e.message || '未知错误'), 5000)
+              } else {
+                setLoadError(e.message || '无法读取本地库')
+              }
               setLoaded(true)
             }
           }
         })()
         return () => { alive = false }
       }, [])
-
-      useEffect(() => {
-        if (!loaded || !store) return
-        const timer = setTimeout(async () => {
-          setSaveState('saving')
-          try {
-            await putLibrary(store)
-            setSaveState('saved')
-          } catch (e) {
-            setSaveState('error')
-            notify('本地库保存失败：' + (e.message || '未知错误'), 5000)
-          }
-        }, 500)
-        return () => clearTimeout(timer)
-      }, [store, loaded])
 
       useEffect(() => {
         if (tab !== 'card') setPreviewImage(null)

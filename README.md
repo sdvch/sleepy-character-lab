@@ -40,6 +40,7 @@ A 3:4 render composed from a character card, outfit, pose, and scene notes. The 
 - **Character renders**: start from a character card or an uploaded image, combine hair / outfit / shoe / pose assets with scene notes, and generate a 3:4 single-character image. Selected asset images are attached as image references, not just text. Recent renders are kept.
 - **Local-first**: no telemetry, no author-hosted server. Generated images and metadata stay in your local library; the only network calls are made by your local Codex CLI.
 - **Bilingual UI**: follows the DSH Language setting (`Settings → General → Language`). Chinese and English are supported and switch live; other DSH languages fall back to English. Generation prompts and analysis output follow the same language; user-entered content is not translated.
+- **Persistent workspace**: current tab, character, editor step, asset drafts, render selections, and in-flight generations survive switching to another DSH main panel or session; returning to the studio restores them. A full page reload or DSH restart resets this in-memory workspace state.
 
 ## Requirements
 
