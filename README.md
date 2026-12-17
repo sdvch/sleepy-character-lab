@@ -78,6 +78,23 @@ No npm publish is required. `"private": true` only prevents an npm release; it d
 
 You can render from an uploaded image without a character card, or from text without assets. Every generation uses the local Codex CLI.
 
+## Agent skill
+
+The repo ships a portable **SleepyZone Character Studio** skill at [`skills/sleepy-character-studio`](skills/sleepy-character-studio/SKILL.md). It exposes the same local library and Codex workflows as CLI commands, so agents can use the studio without opening the DSH UI:
+
+```bash
+node skills/sleepy-character-studio/scripts/studio.mjs config
+node skills/sleepy-character-studio/scripts/studio.mjs characters list
+node skills/sleepy-character-studio/scripts/studio.mjs assets list --type outfit
+```
+
+- **Install:** copy or symlink the folder into a skill root such as `.dsh/skills/`, `~/.dsh/skills/`, `.agents/skills/`, or `~/.codex/skills/`. The repo also has `.dsh/skills/sleepy-character-studio` linked for the current project.
+- **Requires:** Node.js and this plugin checkout. If the skill is copied elsewhere, set `SLEEPY_STUDIO_HOME` (or `pluginDir` / `--plugin`) to the plugin path.
+- **Configuration:** the skill imports the plugin's `settings.js` and accepts the same `config` fields, validation, ranges and defaults. Use `--config <file>` or `~/.config/sleepy-character-studio/config.json`; see `skills/sleepy-character-studio/config.example.json`. `--lang en|zh` selects prompt language.
+- **Features:** characters, reference images, profile autofill, character cards, the four-type asset library (analyze / generate / list / delete), and character renders — all backed by the same core, prompt builders, library normalization and Codex calls.
+
+See the [skill instructions](skills/sleepy-character-studio/SKILL.md) and [command reference](skills/sleepy-character-studio/references/commands.md) for workflows.
+
 ## Configuration
 
 Plugin configuration lives in the `config` of the matching row in your profile's `cordis.patch.yml`, or in this package's `cordis.patch.yml` defaults. Restart or reload the plugin after changes.
