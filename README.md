@@ -80,20 +80,17 @@ You can render from an uploaded image without a character card, or from text wit
 
 ## Agent skill
 
-The repo ships a portable **SleepyZone Character Studio** skill at [`skills/sleepy-character-studio`](skills/sleepy-character-studio/SKILL.md). It exposes the same local library and Codex workflows as CLI commands, so agents can use the studio without opening the DSH UI:
+The repository carries a tool-agnostic **SleepyZone Character Studio** method skill at [`.agents/skills/sleepy-character-studio`](.agents/skills/sleepy-character-studio/SKILL.md). It lives in the repo itself — no install, global symlink, or CLI is needed. An agent that can read files, inspect images, and generate images can use the same library and workflows as the plugin.
 
-```bash
-node skills/sleepy-character-studio/scripts/studio.mjs config
-node skills/sleepy-character-studio/scripts/studio.mjs characters list
-node skills/sleepy-character-studio/scripts/studio.mjs assets list --type outfit
-```
+This is a **method, not an executor**. It describes how to read and safely update the local library, analyze references, complete profiles, make character cards, build asset entries, and produce renders using the agent's own vision and image-generation tools. It does not require a particular image backend, model, or command-line program.
 
-- **Install:** copy or symlink the folder into a skill root such as `.dsh/skills/`, `~/.dsh/skills/`, `.agents/skills/`, or `~/.codex/skills/`. The repo also has `.dsh/skills/sleepy-character-studio` linked for the current project.
-- **Requires:** Node.js and this plugin checkout. If the skill is copied elsewhere, set `SLEEPY_STUDIO_HOME` (or `pluginDir` / `--plugin`) to the plugin path.
-- **Configuration:** the skill imports the plugin's `settings.js` and accepts the same `config` fields, validation, ranges and defaults. Use `--config <file>` or `~/.config/sleepy-character-studio/config.json`; see `skills/sleepy-character-studio/config.example.json`. `--lang en|zh` selects prompt language.
-- **Features:** characters, reference images, profile autofill, character cards, the four-type asset library (analyze / generate / list / delete), and character renders — all backed by the same core, prompt builders, library normalization and Codex calls.
+The plugin config remains the source of truth for data settings:
 
-See the [skill instructions](skills/sleepy-character-studio/SKILL.md) and [command reference](skills/sleepy-character-studio/references/commands.md) for workflows.
+- `libraryDir` (default `~/Documents/character-lab`)
+- `maxUploadBytes`, `maxPromptChars`, `maxRecentRenders`, `thumbnailMaxSide`
+- `allowRemoteImageFetch`, `allowLocalImagePaths`
+
+The skill has no separate config file and does not set model/timeout/executor settings. Its `references/` includes the data model, workflows, prompt method, and validation checks; the repository's `prompts.js`, `assets.schema.json`, and `profile.schema.json` remain the canonical prompt/schema sources.
 
 ## Configuration
 

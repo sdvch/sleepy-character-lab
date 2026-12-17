@@ -1739,36 +1739,3 @@ export function apply(ctx, config) {
     webCtx.effect(() => webCtx.webServer.register(route), 'sleepy-character-lab: local library and Codex API')
   })
 }
-
-// Core operations shared by the DSH plugin and the portable Character Studio skill.
-export {
-  readLibrary,
-  saveLibrary,
-  normalizeProfile,
-  normalizeAssetType,
-  importReferenceImage,
-  generateReferenceImage,
-  completeProfile,
-  generateWithCodex,
-  generateImageBytes,
-  analyzeAssetReference,
-  generateAssetEntry,
-  readAssetIndex,
-  readAllAssetIndexes,
-  writeAssetIndex,
-  findAssetEntry,
-  deleteAssetEntry,
-  existingAssetSource,
-  saveAssetSource,
-  sniffImage,
-  assetSourceFile,
-  IMAGE_FORMATS,
-  imageFile,
-  writeAtomic,
-  libraryDir,
-  assetsRoot,
-  existingImageFile,
-  resolveRenderAssetRefs,
-  fetchRemoteImage,
-  pngSize,
-}

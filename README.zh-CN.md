@@ -80,20 +80,17 @@ git+https://github.com/sleepy-zone/sleepy-character-lab.git#<完整 commit>
 
 ## 独立 Skill
 
-仓库新增了可移植的 **SleepyZone Character Studio** skill：[`skills/sleepy-character-studio`](skills/sleepy-character-studio/SKILL.md)。它把同一套本地角色库和 Codex 流程封装成命令行，agent 不打开 DSH 界面也能使用：
+仓库直接携带一个与工具无关的 **SleepyZone Character Studio** 方法 skill：[`.agents/skills/sleepy-character-studio`](.agents/skills/sleepy-character-studio/SKILL.md)。它随仓库一起提供，不需要安装、全局软链或命令行程序。
 
-```bash
-node skills/sleepy-character-studio/scripts/studio.mjs config
-node skills/sleepy-character-studio/scripts/studio.mjs characters list
-node skills/sleepy-character-studio/scripts/studio.mjs assets list --type outfit
-```
+这是**方法，不是执行器**：告诉任意 agent 如何读取和安全更新本地角色库、解析参考图、补全资料、制作角色卡、建立素材条目和生成角色图。视觉分析与生图都使用当前 agent 自己的工具，不依赖特定图片后端、模型或外部命令。
 
-- **安装**：把文件夹复制或软链到 `.dsh/skills/`、`~/.dsh/skills/`、`.agents/skills/` 或 `~/.codex/skills/` 等 skill 根目录。本仓库已在 `.dsh/skills/sleepy-character-studio` 建立链接。
-- **依赖**：Node.js 和本插件仓库。复制到别处后设置 `SLEEPY_STUDIO_HOME`（或 `pluginDir` / `--plugin`）指向插件路径。
-- **配置**：skill 直接导入插件的 `settings.js`，`config` 字段、校验、范围和默认值与插件完全一致。用 `--config <file>` 或 `~/.config/sleepy-character-studio/config.json` 配置，示例见 `skills/sleepy-character-studio/config.example.json`；`--lang en|zh` 切换 prompt 语言。
-- **功能**：角色、参考图、资料补全、角色卡、四类素材库（解析 / 生成 / 列表 / 删除）、角色图，全部复用同一套核心、prompt、库结构校验和 Codex 调用。
+插件配置仍是数据设置：
 
-具体流程见 [skill 说明](skills/sleepy-character-studio/SKILL.md) 和 [命令参考](skills/sleepy-character-studio/references/commands.md)。
+- `libraryDir`（默认 `~/Documents/character-lab`）
+- `maxUploadBytes`、`maxPromptChars`、`maxRecentRenders`、`thumbnailMaxSide`
+- `allowRemoteImageFetch`、`allowLocalImagePaths`
+
+skill 没有单独配置文件，也不设置模型、超时或执行器参数。其 `references/` 内含数据模型、工作流程、prompt 方法和验证清单；仓库里的 `prompts.js`、`assets.schema.json`、`profile.schema.json` 仍是最权威的 prompt 与 schema 来源。
 
 ## 配置
 
