@@ -5,7 +5,7 @@ Run these checks before reporting success. Re-read the actual files after writin
 ## Before generating
 
 - The library root is correct (`libraryDir` or the path the user supplied).
-- For a character: it exists; references are in order; at most 6; every referenced image exists; the target template is `classic`, `studio`, or `lineup`.
+- For a character: it exists; references are in order; at most 6; every referenced image exists; the target template is `classic`, `studio`, `lineup`, or `outfit`.
 - For asset analysis: each source exists, is a supported image, and is within size limits; the first source/leftmost panel is the intended pose reference.
 - For asset generation: the selected type is one of `hair`, `outfit`, `shoe`, `pose`; the analysis object has that type and matches the schema; source ids are valid.
 - For renders: the identity (card, reference, or upload) exists; chosen asset ids exist in their type indexes; at most one asset per type; reference order is identity first, then assets.

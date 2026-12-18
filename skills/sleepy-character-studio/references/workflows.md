@@ -30,12 +30,13 @@ This task is text/vision only — no image generation is needed.
 
 ## 3. Character card
 
-1. Choose the template: `classic`, `studio`, or `lineup`. Default to `classic` only if the user has no preference.
+1. Choose the template: `classic`, `studio`, `lineup`, or `outfit`. Default to `classic` only if the user has no preference.
 2. Build the prompt with `buildCardPrompt(profile, notes, template, lang)`.
    - `classic`: 4:3 sheet-style game character card with deliberate labels, layout, proportion and detail panels.
    - `studio`: 3:2 text-free, light-grey studio reference sheet: one wide close-up + front/side/back full-body views.
    - `lineup`: 16:9 text-free, pure-white sheet: three full-body views + three head/shoulder views.
-3. Attach the character's references (same person, in the existing order) to the image-generation/editing tool. All views must share one face, bone structure, skin tone, hair, height and body. The classic template's card layout is intentional; the other two must not contain text or card UI.
+   - `outfit`: 3:2 outfit-reference sheet. Left: front/side/back full-body views wearing the outfit from the references (not the classic sports-bra outfit). Right: outfit breakdown on ghost mannequins, close-ups of garment/accessory/fabric/legwear details, a standalone pair of shoes, and a 4–6 swatch color palette. Uses concise text labels for the modules, and explicitly excludes body-proportion diagrams, height rulers, body/skin detail close-ups, and expression grids. This is not a text-free sheet.
+3. Attach the character's references (same person, in the existing order) to the image-generation/editing tool. All views must share one face, bone structure, skin tone, hair, height and body. The `classic` and `outfit` card layouts/labels are intentional; `studio` and `lineup` must not contain text or card UI. For `outfit`, carry over the clearest complete outfit from the references and keep all breakdown details identical to the worn outfit.
 4. Save the output image in `<libraryDir>/images/<new_image_id>.<ext>`. Set `character.card` to `{imageId, prompt, template, width, height, createdAt}` and update `character.updatedAt`.
 5. If there was a previous card, only delete its image file if no other character/render still references it. Do not delete unrelated references.
 6. Report the card image id/path and template.

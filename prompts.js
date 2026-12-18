@@ -67,7 +67,7 @@ const PROMPT_EN_TEXT = {
   "浅灰无缝摄影棚背景，柔和均匀的棚拍光；四个竖幅画面并排，左侧一个加宽，右侧三个等宽，幅与幅之间留极细的浅灰缝，不要黑色分割线。": "Use a seamless light-gray studio background and soft, even studio lighting. Arrange four portrait panels side by side: one wider panel on the left and three equally wide panels on the right. Leave very thin light-gray gaps between panels; do not use black divider lines.",
   "参考图规则：附件是同一角色的多张参考图，可能包含不同角度、光线、半身或全身。综合所有图确认同一张脸、同一骨相、同一肤色、同一发型与发色、同一身高和体型；如果图之间有差异，以最清晰、最一致的特征为准，不要当成多个人，也不要平均成陌生人。所有视图都必须是同一个人，不换脸、不换族裔、不出现第二个人。参考图的背景、姿势、服装、文字和排版不复制。": "Reference image rules: The attachments are multiple reference images of the same character and may show different angles, lighting, half-body views, or full-body views. Use all images together to establish the same face, bone structure, skin tone, hairstyle and hair color, height, and body type. Where the images differ, follow the clearest and most consistent features; do not treat them as different people or average them into an unfamiliar person. Every view must show the same person: no face swaps, changes in ethnicity, or second person. Do not copy the reference images’ backgrounds, poses, clothing, text, or layout.",
   "角色资料（只作为设定依据，不印在画面）：\\n": "Character information (for design reference only; do not print in the image):\\n",
-  "造型：三套模板统一使用经典角色卡服装——": "Outfit: Use the classic character card outfit across all three templates—",
+  "造型：经典设定表、灰棚四格和白底六格统一使用经典角色卡服装——": "Outfit: The classic sheet, gray studio, and white lineup templates all use the classic character-card outfit—",
   "；不穿睡袍、蕾丝、背心或其他外衣；首饰只保留参考图已有的耳饰和项链，不新增品牌。保持成年、非裸露、非性化。": "; no sleepwear, lace, tank tops, or other outerwear. Keep only earrings and necklaces already present in the reference images; add no new brands. Keep the character adult, clothed, and nonsexualized.",
   "妆发：依参考图，保持发际线、发量、发色和发型；干净自然妆，眉眼清晰，皮肤保留真实纹理；不要新增参考图没有的浓妆或饰品。": "Hair and makeup: Follow the reference images, preserving the hairline, hair volume, hair color, and hairstyle. Use clean, natural makeup, clearly defined brows and eyes, and realistic skin texture. Do not add heavy makeup or accessories absent from the reference images.",
   "四个竖幅从左到右：": "Four portrait panels from left to right:",
@@ -216,7 +216,20 @@ const PROMPT_EN_TEXT = {
   "除自拍姿势所需的手机模型外，人偶手里不要拿任何其他东西；不出现工牌、挂绳、工作牌、平板、书、杯子、包或任何其他道具。": "Except for the phone model required by the selfie pose, put nothing else in the mannequin’s hands. Do not show ID badges, lanyards, work badges, tablets, books, cups, bags, or any other props.",
   "最终检查：除自拍姿势所需的手机模型外，不出现工牌、挂绳、工作牌、平板、书、杯子、包或任何其他手持道具；即使参考图或资料提到，也不要画出来。": "Final check: Except for the phone model required by the selfie pose, do not show ID badges, lanyards, work badges, tablets, books, cups, bags, or any other handheld props, even if they appear in the reference images or are mentioned in the information provided.",
   "自拍姿势：保留姿势素材中的手机（中性、无品牌、无文字、无屏幕内容）和持机手；手机是姿势的一部分，不得添加其他手持道具。": "Selfie pose: keep the phone from the pose asset (neutral, unbranded, no text, no screen content) and the phone-holding hand; the phone is part of the pose. Do not add any other handheld props.",
-  "自拍": "Selfie"
+  "自拍": "Selfie",
+  "套装参考": "Outfit reference",
+  "3:2 · 三视图 + 套装拆解 + 色卡": "3:2 · Three views + outfit breakdown + palette",
+  "创作一张横版 3:2 的成年角色套装参考图，目标 4K；不是游戏卡面，也不是以人体细节为主的设定表。重点是完整套装。": "Create a landscape 3:2 outfit reference sheet of an adult character, targeting 4K. This is not a game card and not a body-detail design sheet; the complete outfit is the focus.",
+  "浅灰或暖白无缝摄影棚背景，柔和均匀的棚拍光，干净的服装目录 / 画册质感。": "Use a seamless light-gray or warm-white studio background, soft even studio lighting, and the clean look of a fashion catalog or lookbook.",
+  "版式：左侧约一半放同一角色的正面、侧面、背面三张完整全身站姿，完整呈现从头顶到鞋底的套装、袜饰与鞋履；右侧约一半放同一套装的拆解、局部细节与色卡，排成整齐的模块网格。": "Layout: the left half shows the same character in three full-body views — front, side, and back — with the full outfit, legwear, and shoes visible from head to toe. The right half shows a breakdown of the same outfit, close-up details, and a color palette arranged in a tidy module grid.",
+  "套装来源：沿用参考图中最清晰、最完整的一套穿搭——同一件上装、领口配饰、裙装/下装、袜饰、鞋履和套装自带的配饰。参考图有多套服装时选最完整的一套。不要换回素色运动内衣和平角短裤；不要补造参考图没有的单品、品牌、图案或材质。": "Outfit source: carry over the clearest, most complete outfit from the reference images — the same top, neckwear, skirt or lower garment, legwear, shoes, and accessories belonging to the look. If the reference images show several outfits, choose the most complete one. Do not revert to the plain sports bra and boxer shorts, and do not invent pieces, brands, patterns, or materials not present in the references.",
+  "参考图规则：附件是同一角色的多张参考图或一张拼图；综合确认同一张脸、同一骨相、同一肤色、同一发型与发色、同一身高和体型。以最清晰、最一致的特征为准，不是多个人，也不平均成陌生人；不换脸、不换族裔、不出现第二个人。不要复制参考图的背景、姿势、文字和排版；套装按照上面的套装来源规则沿用。痣、疤痕、耳饰、发缝等细节保持在人物自身的同一侧。": "Reference images: the attachments are multiple images or one collage of the same character. Reconcile them into the same face, bone structure, skin tone, hairstyle, hair color, height, and body type. Where they differ, follow the clearest, most consistent features; they are not different people and must not be averaged into a stranger. Do not change the face or ethnicity; show no second person. Do not copy the reference backgrounds, poses, text, or layout; carry over the outfit according to the outfit-source rule above. Keep moles, scars, earrings, hair partings, and other identifying details on the same side of the body.",
+  "左侧三张图必须是同一个人的正面、侧面、背面完整全身；服装、发型、肤色和体型一致，三张图等高。": "The three left views must show the same person from the front, side, and back in full body, with matching outfit, hairstyle, skin tone, and body type; make all three panels the same height.",
+  "右侧拆解模块（必须与左侧穿着完全一致）：上装正面与背面（隐形人台，无人体）；领口、领结或领巾、袖口等局部特写；裙装或下装正面与背面（平铺或隐形人台）；连裤袜或袜饰展示（可用无头、无上半身的腿部截段，或平铺）；鞋履成对产品图；裙摆、面料和袜饰纹理等局部；配色色卡（4–6 个色块，带简洁颜色名或近似色值）。": "Right-side breakdown (must match the outfit worn on the left exactly): top front and back on an invisible mannequin with no body; close-ups of the collar, neck bow or scarf, cuffs, and similar details; skirt or lower-garment front and back (flat or on an invisible mannequin); tights or legwear display (a headless, torso-less leg section or a flat layout is fine); a standalone pair of shoes; close-ups of the hem, fabric, and legwear texture; and a color-palette strip of 4–6 swatches with concise color names or approximate color values.",
+  "细节只放服装、鞋袜、合适的套装配饰、面料和色卡；不要人体比例线稿、身高尺、三围或测量标注，不要眼、耳、鼻、唇、皮肤、手部等人体细节特写，不要表情格或裸肤展示。": "Show only clothing, shoes, legwear, appropriate outfit accessories, fabric, and palette details. Do not include body-proportion line art, height rulers, body measurements, close-ups of eyes, ears, nose, lips, skin, hands, or any other body details, expression grids, or bare-skin displays.",
+  "模块用简洁清晰的文字标签标出名称，例如“上装 正面”“上装 背面”“领口细节”“领结细节”“袖口细节”“裙装 正面”“裙装 背面”“袜饰纹理”“裙摆细节”“鞋履”“配色色卡”；使用当前语言，字号小而清晰，排布对齐。不要水印、logo、品牌、乱码或多余装饰文字。": "Label each module with short, clear text such as “Top front”, “Top back”, “Collar detail”, “Bow detail”, “Cuff detail”, “Skirt front”, “Skirt back”, “Legwear texture”, “Hem detail”, “Shoes”, and “Color palette”. Use the current language, keep the type small and clean, and align it neatly. No watermarks, logos, brand names, gibberish, or extra decorative text.",
+  "套装自带的领巾、领结、腰带等配饰要保留并拆解；手机、包、杯子、工牌等不属于套装的物品不要出现。": "Keep neck scarves, bows, belts, and other accessories that belong to the outfit and include them in the breakdown. Do not show phones, bags, cups, ID badges, or other items that are not part of the outfit.",
+  "所有角色均为成年人；不要裸露、性化或未成年人内容。": "All characters are adults; no nudity, sexualization, or content involving minors."
 }
 
 export function normalizePromptLanguage(value) {
@@ -315,12 +328,14 @@ export const CARD_TEMPLATES = [
   { key: 'classic', label: '经典设定表', hint: '4:3 · 档案栏 + 三视图 + 细节' },
   { key: 'studio', label: '灰棚四格', hint: '3:2 · 大特写 + 三视图' },
   { key: 'lineup', label: '白底六格', hint: '16:9 · 三视图 + 三个头部角度' },
+  { key: 'outfit', label: '套装参考', hint: '3:2 · 三视图 + 套装拆解 + 色卡' },
 ]
 
 export function buildCardPrompt(profile = {}, notes = '', template = 'classic', lang = 'zh') {
   const selected = CARD_TEMPLATES.some((item) => item.key === template) ? template : 'classic'
   if (selected === 'studio') return buildStudioCardPrompt(profile, notes, lang)
   if (selected === 'lineup') return buildLineupCardPrompt(profile, notes, lang)
+  if (selected === 'outfit') return buildOutfitCardPrompt(profile, notes, lang)
   const values = { ...blankProfile() }
   for (const field of PROFILE_FIELDS) {
     values[field.key] = text(profile?.[field.key])
@@ -379,7 +394,7 @@ function buildStudioCardPrompt(profile, notes, lang = 'zh') {
       ? '角色资料（只作为设定依据，不印在画面）：\n' + infoLines.join('\n')
       : '角色资料：未提供，按参考图补足。',
     castingParagraph(values.gender),
-    '造型：三套模板统一使用经典角色卡服装——' + CARD_BASE_OUTFIT + '；不穿睡袍、蕾丝、背心或其他外衣；首饰只保留参考图已有的耳饰和项链，不新增品牌。保持成年、非裸露、非性化。',
+    '造型：经典设定表、灰棚四格和白底六格统一使用经典角色卡服装——' + CARD_BASE_OUTFIT + '；不穿睡袍、蕾丝、背心或其他外衣；首饰只保留参考图已有的耳饰和项链，不新增品牌。保持成年、非裸露、非性化。',
     '妆发：依参考图，保持发际线、发量、发色和发型；干净自然妆，眉眼清晰，皮肤保留真实纹理；不要新增参考图没有的浓妆或饰品。',
     '四个竖幅从左到右：',
     '1) 大特写：占左侧加宽竖幅，头部到胸口，正面看镜头，完整发际线、五官、颈肩和锁骨；柔和眼神光，同一张脸。',
@@ -403,7 +418,7 @@ function buildLineupCardPrompt(profile, notes, lang = 'zh') {
       ? '角色资料（只作为设定依据，不印在画面）：\n' + infoLines.join('\n')
       : '角色资料：未提供，按参考图补足。',
     castingParagraph(values.gender),
-    '造型：三套模板统一使用经典角色卡服装——' + CARD_BASE_OUTFIT + '；不穿背心、外衣、泳装或额外饰品；首饰只保留参考图已有的耳饰和项链。保持成年、非裸露、非性化。',
+    '造型：经典设定表、灰棚四格和白底六格统一使用经典角色卡服装——' + CARD_BASE_OUTFIT + '；不穿背心、外衣、泳装或额外饰品；首饰只保留参考图已有的耳饰和项链。保持成年、非裸露、非性化。',
     '妆发：依参考图，保持发际线、发量、发色和发型；干净自然妆，眉眼清晰，皮肤保留真实纹理；不要新增参考图没有的浓妆或饰品。',
     '六个竖幅从左到右：',
     '1) 正面全身：完整发顶到足底，双脚落地，双臂自然下垂或微离身。',
@@ -414,6 +429,31 @@ function buildLineupCardPrompt(profile, notes, lang = 'zh') {
     '6) 背面头部、后脑和肩部：完整后脑、发缝和发尾，不要转身看镜头。',
     '左三格等宽等高；右三格略宽、等高；所有画面同一个人、同一服装、同一发型、同一肤色；不要文字、水印、logo、品牌标志、签名、边框、标题或装饰。',
     '不要出现第二个人、重复人物、错误手指或多余肢体。',
+  ]
+  if (text(notes)) lines.push('', '【补充生图要求】', '在固定模板内执行以下要求，要求本身不印在画面。', text(notes))
+  return localizePrompt(lines.join('\n'), lang)
+}
+
+function buildOutfitCardPrompt(profile, notes, lang = 'zh') {
+  const { values, infoLines } = buildCardProfileContext(profile)
+  const lines = [
+    '创作一张横版 3:2 的成年角色套装参考图，目标 4K；不是游戏卡面，也不是以人体细节为主的设定表。重点是完整套装。',
+    '浅灰或暖白无缝摄影棚背景，柔和均匀的棚拍光，干净的服装目录 / 画册质感。',
+    '版式：左侧约一半放同一角色的正面、侧面、背面三张完整全身站姿，完整呈现从头顶到鞋底的套装、袜饰与鞋履；右侧约一半放同一套装的拆解、局部细节与色卡，排成整齐的模块网格。',
+    '套装来源：沿用参考图中最清晰、最完整的一套穿搭——同一件上装、领口配饰、裙装/下装、袜饰、鞋履和套装自带的配饰。参考图有多套服装时选最完整的一套。不要换回素色运动内衣和平角短裤；不要补造参考图没有的单品、品牌、图案或材质。',
+    '参考图规则：附件是同一角色的多张参考图或一张拼图；综合确认同一张脸、同一骨相、同一肤色、同一发型与发色、同一身高和体型。以最清晰、最一致的特征为准，不是多个人，也不平均成陌生人；不换脸、不换族裔、不出现第二个人。不要复制参考图的背景、姿势、文字和排版；套装按照上面的套装来源规则沿用。痣、疤痕、耳饰、发缝等细节保持在人物自身的同一侧。',
+    infoLines.length
+      ? '角色资料（只作为设定依据，不印在画面）：\n' + infoLines.join('\n')
+      : '角色资料：未提供，按参考图补足。',
+    castingParagraph(values.gender),
+    '妆发：依参考图，保持发际线、发量、发色和发型；干净自然妆，眉眼清晰，皮肤保留真实纹理；不要新增参考图没有的浓妆或饰品。',
+    '左侧三张图必须是同一个人的正面、侧面、背面完整全身；服装、发型、肤色和体型一致，三张图等高。',
+    '右侧拆解模块（必须与左侧穿着完全一致）：上装正面与背面（隐形人台，无人体）；领口、领结或领巾、袖口等局部特写；裙装或下装正面与背面（平铺或隐形人台）；连裤袜或袜饰展示（可用无头、无上半身的腿部截段，或平铺）；鞋履成对产品图；裙摆、面料和袜饰纹理等局部；配色色卡（4–6 个色块，带简洁颜色名或近似色值）。',
+    '细节只放服装、鞋袜、合适的套装配饰、面料和色卡；不要人体比例线稿、身高尺、三围或测量标注，不要眼、耳、鼻、唇、皮肤、手部等人体细节特写，不要表情格或裸肤展示。',
+    '模块用简洁清晰的文字标签标出名称，例如“上装 正面”“上装 背面”“领口细节”“领结细节”“袖口细节”“裙装 正面”“裙装 背面”“袜饰纹理”“裙摆细节”“鞋履”“配色色卡”；使用当前语言，字号小而清晰，排布对齐。不要水印、logo、品牌、乱码或多余装饰文字。',
+    '套装自带的领巾、领结、腰带等配饰要保留并拆解；手机、包、杯子、工牌等不属于套装的物品不要出现。',
+    '不要出现第二个人、重复人物、错误手指或多余肢体。',
+    '所有角色均为成年人；不要裸露、性化或未成年人内容。',
   ]
   if (text(notes)) lines.push('', '【补充生图要求】', '在固定模板内执行以下要求，要求本身不印在画面。', text(notes))
   return localizePrompt(lines.join('\n'), lang)

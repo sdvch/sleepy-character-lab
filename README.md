@@ -12,12 +12,12 @@ SleepyZone Character Studio (角色工坊) is a local-first character design wor
 
 Choose a template when generating a character card. Hover a template in the UI to see its layout.
 
-| Classic | Studio | Lineup |
-| --- | --- | --- |
-| <img src="docs/images/card-classic.jpg" width="290" alt="Classic character card template" /> | <img src="docs/images/card-studio.jpg" width="290" alt="Studio four-panel character card template" /> | <img src="docs/images/card-lineup.jpg" width="290" alt="White lineup character card template" /> |
-| **Classic setting sheet**<br>4:3 · profile header, full-body views, head studies, details | **Studio four-panel**<br>3:2 · close-up on the left, front / side / back full-body views, gray studio | **White lineup**<br>16:9 · front / side / back full-body + three head angles, white background |
+| Classic | Studio | Lineup | Outfit reference |
+| --- | --- | --- | --- |
+| <img src="docs/images/card-classic.jpg" width="290" alt="Classic character card template" /> | <img src="docs/images/card-studio.jpg" width="290" alt="Studio four-panel character card template" /> | <img src="docs/images/card-lineup.jpg" width="290" alt="White lineup character card template" /> | *(no sample preview yet)* |
+| **Classic setting sheet**<br>4:3 · profile header, full-body views, head studies, details | **Studio four-panel**<br>3:2 · close-up on the left, front / side / back full-body views, gray studio | **White lineup**<br>16:9 · front / side / back full-body + three head angles, white background | **Outfit reference**<br>3:2 · three views + outfit breakdown + palette; uses the reference outfit |
 
-All three templates currently use the classic character-card outfit: a plain sports bra and boxer shorts, barefoot. A separate card-outfit selector is planned. Sample cards use a synthetic demo character generated locally with Codex.
+**Outfit reference** (new) — 3:2 · three full-body views wearing the outfit from the references, plus an outfit breakdown: ghost-mannequin top front/back, collar/bow/cuff/skirt/legwear close-ups, a standalone pair of shoes, fabric details, and a 4–6 swatch color palette. It uses concise module labels and skips the body-proportion, skin-detail and expression grids. Unlike Classic, Studio and Lineup, it keeps the complete outfit from the references instead of the classic character-card outfit. Sample cards use a synthetic demo character generated locally with Codex.
 
 ## A look inside
 
@@ -35,7 +35,7 @@ A 3:4 render composed from a character card, outfit, pose, and scene notes. The 
 
 ## Features
 
-- **Character cards**: manage a character list; two-step creation (reference images → profile + generate); multiple reference images of the same character; Codex profile autofill with region-aware names that avoid existing names; three card templates with hover layout previews.
+- **Character cards**: manage a character list; two-step creation (reference images → profile + generate); multiple reference images of the same character; Codex profile autofill with region-aware names that avoid existing names; four card templates with hover layout previews.
 - **Asset library**: parse hair, outfit, shoe, and pose from multiple reference images of the same character; the first image is the primary pose reference; generate white-background assets and store them with JSON indexes; outfits include shoes by default, and a selected shoe can replace the outfit's shoes.
 - **Character renders**: start from a character card or an uploaded image, combine hair / outfit / shoe / pose assets with scene notes, and generate a 3:4 single-character image. Selected asset images are attached as image references, not just text. Recent renders are kept.
 - **Local-first**: no telemetry, no author-hosted server. Generated images and metadata stay in your local library; the only network calls are made by your local Codex CLI.

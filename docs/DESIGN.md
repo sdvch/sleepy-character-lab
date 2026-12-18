@@ -241,7 +241,7 @@ interface Character {
 interface Card {
   imageId: string
   prompt: string
-  template: 'classic' | 'studio' | 'lineup'
+  template: 'classic' | 'studio' | 'lineup' | 'outfit'
   width: number
   height: number
   createdAt: string
@@ -383,7 +383,8 @@ interface AssetEntry {
 - classic：4:3 游戏设定表，档案栏 + 三视图 + 细节
 - studio：3:2 浅灰棚拍，左侧大特写 + 右侧三个全身竖幅（正/侧/背）；统一使用经典卡面服装
 - lineup：16:9 白底，左三格全身（正/侧/背）+ 右三格头部（正/四分之三/背面）；统一使用经典卡面服装
-- 三者都从参考图保持同一张脸、骨相、肤色、发型、身高和体型；新模板不出现文字/标题/身高尺/边框
+- `outfit`：3:2 套装参考表，左侧三视图 + 右侧套装拆解/细节/鞋袜/色卡；沿用参考图套装，不做人体比例或人体细节
+- 以上均从参考图保持同一张脸、骨相、肤色、发型、身高和体型；`studio`/`lineup` 不出现文字/标题/身高尺/边框；`outfit` 的模块标签是设计需要的文字
 
 
 

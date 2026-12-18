@@ -79,7 +79,7 @@ Top level: `schemaVersion: 3`, `characters: []`, `renders: []`, `updatedAt` (ISO
 - `profile` has exactly the eight string fields in `profile.schema.json`; no extra properties.
 - `referenceImageIds` is ordered; maximum **6**. `referenceImageId` is the primary/first id. `referenceSource` is one of `upload`, `generated`, `path`, or `null` (when there are no references).
 - `referencePrompt` holds the prompt used for a generated reference; leave empty otherwise.
-- `card` is the current card or `null`; `template` is `classic`, `studio`, or `lineup`. Regenerating replaces the previous card; delete the old image file only if no other record uses it.
+- `card` is the current card or `null`; `template` is `classic`, `studio`, `lineup`, or `outfit`. Regenerating replaces the previous card; delete the old image file only if no other record uses it.
 - `notes` are scene/character notes for generation; do not put reference image paths in them.
 
 ### Render

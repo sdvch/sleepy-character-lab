@@ -48,7 +48,7 @@ Read the exact records in [references/data-model.md](references/data-model.md) b
 | --- | --- |
 | A new character or character reference image | Create the schemaVersion-3 record; add references in order; first reference is primary. Use `prompts.js`'s `buildReferencePrompt` if you need to generate one. |
 | Fill in a character profile | Attach the references, use `buildProfileCompletePrompt` (same language), fill empty fields only, validate against `profile.schema.json`. |
-| A character card | Use `buildCardPrompt(profile, notes, template, lang)` with template `classic`, `studio`, or `lineup`; pass the character's references to the agent's image-generation/editing tool; save the result and update `card`. |
+| A character card | Use `buildCardPrompt(profile, notes, template, lang)` with template `classic`, `studio`, `lineup`, or `outfit`; pass the character's references to the agent's image-generation/editing tool; save the result and update `card`. |
 | Asset library ingest | Analyze references with `buildAssetAnalysisPrompt(lang)` into the shape in `assets.schema.json`, then generate the selected type with `buildAssetImagePrompt(type, asset, lang)`; write the asset entry and indexes. |
 | A character render | Use `buildRenderPrompt({...})` with the identity reference (latest card, else primary reference), selected assets, profile, notes, and language; generate one image and add a render record. |
 | Inspect/delete records or images | Follow the data model; remove only the requested record and unreferenced files; keep the aggregate index in sync. |
@@ -69,7 +69,7 @@ No external image backend, CLI, API key, or model name is part of this skill.
 - **Pose assets use only the first reference image** as the pose reference.
 - **Ignore handheld/work props** — phones, badges, lanyards, tablets, books, cups, bags — in analysis, prompts, and generated asset images even if the reference mentions them. **Selfie exception:** if the primary reference is a selfie or mirror-selfie pose, keep the phone as part of the pose — describe the phone-holding hand in the pose analysis and model a neutral, unbranded phone with no readable screen in the pose asset/render. Other asset types still exclude phones. Set `pose.fields.selfie` to `是`/`否` (or `Yes`/`No` in English).
 - **Adults only; fully clothed; non-sexualized.** No nudity, sexual poses, or minors. Do not copy brand marks, logos, watermarks, or text from references.
-- **No text, watermark, logo, signature, border, or card layout** in assets or renders. The `classic` character-card template is the documented exception: its sheet-style labels and layout are intentional. `studio` and `lineup` cards explicitly forbid text.
+- **No text, watermark, logo, signature, border, or card layout** in assets or renders. The `classic` and `outfit` character-card templates are the documented exceptions: their sheet-style labels and layout (including the outfit breakdown) are intentional. `studio` and `lineup` cards explicitly forbid text.
 - **One task, one output.** Do not make grids or multiple characters unless the requested character-card template calls for multiple views of the same person.
 - **Language:** use the user's language for labels and requests; use `lang: 'zh'` or `'en'` when calling a prompt builder whose text must match that language.
 - **Never overwrite unrelated records**; back up `library.json` before a large edit. Do not delete a file that another character, card, or render still references.

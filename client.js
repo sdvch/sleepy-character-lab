@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useRef, useCallback } = React
 
     const NS = 'characterLab'
-    const CLIENT_VERSION = '2.12.0'
+    const CLIENT_VERSION = '2.13.0'
     const PANEL_ID = 'character-lab'
     const API = '/plugin/sleepy-character-lab/api'
     const MAX_REFERENCE_IMAGES = 6
@@ -328,7 +328,7 @@ window.__ModuleLoader__.load({
   "先回第一步设置参考图。": "Return to step one to set a reference image.",
   "当前角色卡可以查看；设置参考图后才能重新生成。": "You can view this character card; set a reference image to generate again.",
   "重新生成将替换当前角色卡。点击图片可查看大图。": "Generating again will replace this character card. Click the image to view full size.",
-  "三种版式均使用经典卡面服装。悬停可查看版式示意。": "All three layouts use the classic card outfit. Hover to preview each layout.",
+  "经典设定表、灰棚四格、白底六格使用经典卡面服装；套装参考沿用参考图中的完整穿搭。悬停可查看版式示意。": "Classic, Studio, and Lineup use the classic card outfit; Outfit reference uses the complete outfit from the references. Hover to preview a layout.",
   "返回角色列表": "Back to character list",
   "角色卡制作步骤": "Character card steps",
   "基本信息与生成": "Basic information and generation",
@@ -352,9 +352,11 @@ window.__ModuleLoader__.load({
   "经典设定表": "Classic character sheet",
   "灰棚四格": "Gray studio four-panel",
   "白底六格": "White background six-panel",
+  "套装参考": "Outfit reference",
   "4:3 · 档案栏 + 三视图 + 细节": "4:3 · Profile + three views + details",
   "3:2 · 大特写 + 三视图": "3:2 · Close-up + three views",
   "16:9 · 三视图 + 三个头部角度": "16:9 · Three views + three head angles",
+  "3:2 · 三视图 + 套装拆解 + 色卡": "3:2 · Three views + outfit breakdown + palette",
   "发型": "Hair",
   "服装": "Outfit",
   "鞋履": "Shoes",
@@ -478,7 +480,7 @@ window.__ModuleLoader__.load({
 
     const DYNAMIC_TRANSLATIONS = [
       [/^删除「(.*)」？$/, (m) => 'Delete “' + m[1] + '”?'],
-      [/^(经典设定表|灰棚四格|白底六格)，(.+)$/, (m) => uiWord(m[1]) + ', ' + translateText(m[2])],
+      [/^(经典设定表|灰棚四格|白底六格|套装参考)，(.+)$/, (m) => uiWord(m[1]) + ', ' + translateText(m[2])],
       [/^(.+)大图$/, (m) => uiWord(m[1]) + ' full size'],
       [/^(.+)详情$/, (m) => uiWord(m[1]) + ' details'],
       [/^查看大图：(.*)$/, (m) => 'View full size: ' + m[1]],
@@ -1052,7 +1054,7 @@ window.__ModuleLoader__.load({
       .scl-loader { width: 32px; height: 32px; border: 3px solid var(--edge); border-top-color: var(--accent); border-radius: 50%; animation: scl-spin .85s linear infinite; margin-bottom: 12px; }
       @keyframes scl-spin { to { transform: rotate(360deg); } }
       .scl-card-templates-wrap { position: relative; margin-bottom: 16px; }
-      .scl-card-templates { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+      .scl-card-templates { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
       .scl-root .scl-card-template {
         position: relative;
         display: flex;
@@ -1262,7 +1264,7 @@ window.__ModuleLoader__.load({
         .compact .scl-char-format { display: none; }
         .scl-char-grid:not(.compact) { grid-template-columns: minmax(0,1fr); }
         .scl-asset-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-        .scl-card-templates { gap: 5px; }
+        .scl-card-templates { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
         .scl-root .scl-card-template { padding: 6px 2px; flex-direction: column; }
         .scl-card-template-visual svg { height: 40px; }
         .scl-root .scl-mode-tab { padding-inline: 5px; gap: 2px; }
@@ -3279,6 +3281,43 @@ window.__ModuleLoader__.load({
         preserveAspectRatio: 'xMidYMid meet',
         'aria-hidden': 'true',
       }
+      if (template === 'outfit') {
+        return h('svg', { ...common, viewBox: '0 0 180 120' },
+          h('rect', { x: 0, y: 0, width: 180, height: 120, fill: '#e8e7e4' }),
+          h('rect', { x: 0, y: 0, width: 86, height: 120, fill: '#f2f1ee' }),
+          // Three full-body character views on the left.
+          h('circle', { cx: 15, cy: 28, r: 4, fill: '#aaa69d' }),
+          h('rect', { x: 9, y: 34, width: 12, height: 38, rx: 5, fill: '#bdb8ad' }),
+          h('rect', { x: 11, y: 73, width: 3, height: 31, fill: '#a7a398' }),
+          h('rect', { x: 16, y: 73, width: 3, height: 31, fill: '#a7a398' }),
+          h('circle', { cx: 43, cy: 28, r: 4, fill: '#aaa69d' }),
+          h('rect', { x: 39, y: 34, width: 8, height: 38, rx: 4, fill: '#bdb8ad' }),
+          h('rect', { x: 39, y: 73, width: 3, height: 31, fill: '#a7a398' }),
+          h('rect', { x: 44, y: 73, width: 3, height: 31, fill: '#a7a398' }),
+          h('circle', { cx: 71, cy: 28, r: 4, fill: '#aaa69d' }),
+          h('rect', { x: 65, y: 34, width: 12, height: 32, rx: 4, fill: '#bdb8ad' }),
+          h('rect', { x: 67, y: 67, width: 8, height: 10, fill: '#d4d0c6' }),
+          h('rect', { x: 67, y: 80, width: 3, height: 24, fill: '#a7a398' }),
+          h('rect', { x: 72, y: 80, width: 3, height: 24, fill: '#a7a398' }),
+          // Right: outfit breakdown modules.
+          h('rect', { x: 86, y: 0, width: 1, height: 120, fill: '#d8d5cd' }),
+          h('rect', { x: 90, y: 6, width: 27, height: 31, fill: '#d8d3c8' }),
+          h('rect', { x: 120, y: 6, width: 27, height: 31, fill: '#d8d3c8' }),
+          h('rect', { x: 151, y: 6, width: 25, height: 13, fill: '#d0cbc0' }),
+          h('rect', { x: 151, y: 23, width: 25, height: 14, fill: '#d0cbc0' }),
+          h('rect', { x: 90, y: 42, width: 24, height: 28, fill: '#cec9bd' }),
+          h('rect', { x: 117, y: 42, width: 24, height: 28, fill: '#cec9bd' }),
+          h('rect', { x: 145, y: 42, width: 11, height: 21, fill: '#c8c3b7' }),
+          h('rect', { x: 159, y: 42, width: 17, height: 12, fill: '#c8c3b7' }),
+          h('rect', { x: 159, y: 57, width: 17, height: 13, fill: '#c8c3b7' }),
+          h('rect', { x: 90, y: 74, width: 37, height: 22, fill: '#d8d3c8' }),
+          h('rect', { x: 130, y: 74, width: 17, height: 22, fill: '#c7c2b6' }),
+          h('rect', { x: 151, y: 74, width: 10, height: 10, fill: '#55514a' }),
+          h('rect', { x: 163, y: 74, width: 10, height: 10, fill: '#85827a' }),
+          h('rect', { x: 151, y: 86, width: 10, height: 10, fill: '#d9d1bd' }),
+          h('rect', { x: 163, y: 86, width: 10, height: 10, fill: '#c8c6c0' }),
+        )
+      }
       if (template === 'studio') {
         return h('svg', common,
           h('rect', { x: 0, y: 0, width: 180, height: 120, fill: '#e4e4e4' }),
@@ -4232,7 +4271,7 @@ window.__ModuleLoader__.load({
             h('p', { className: 'scl-hint' },
               !hasReferences
                 ? '当前角色卡可以查看；设置参考图后才能重新生成。'
-                : card ? '重新生成将替换当前角色卡。点击图片可查看大图。' : '三种版式均使用经典卡面服装。悬停可查看版式示意。',
+                : card ? '重新生成将替换当前角色卡。点击图片可查看大图。' : '经典设定表、灰棚四格、白底六格使用经典卡面服装；套装参考沿用参考图中的完整穿搭。悬停可查看版式示意。',
             ),
           ),
         ),

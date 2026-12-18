@@ -6,7 +6,7 @@ Use the repository's prompt builders as the source of truth when they are readab
 
 - `buildReferencePrompt(userPrompt, lang)` — new character reference image prompt.
 - `buildProfileCompletePrompt(profile, referencePrompt, { lang, seed, existingNames, retryNote })` — profile field completion prompt.
-- `buildCardPrompt(profile, notes, template, lang)` — `template` is `classic`, `studio`, or `lineup`.
+- `buildCardPrompt(profile, notes, template, lang)` — `template` is `classic`, `studio`, `lineup`, or `outfit`.
 - `buildAssetAnalysisPrompt(lang)` — image-to-structured-JSON analysis prompt. The result must follow `assets.schema.json`.
 - `buildAssetImagePrompt(type, asset, lang)` — asset display image prompt for `hair`/`outfit`/`shoe`/`pose`.
 - `buildRenderPrompt({ hasReference, hasAssetReferences, character, assets, notes, lang })` — final character image prompt.
@@ -39,6 +39,7 @@ If you can read JavaScript but cannot execute it, copy the relevant builder's st
 - **`classic`** — 4:3 horizontal game initial character card for an original adult character. It is a sheet-style design with intentional labels (character name, age/region/height, occupation/hobbies, height ruler, body-proportion diagrams, head views, detail panels, expressions, etc.). Use references for identity and keep the same face, bone structure, skin tone, hair, body and height in every panel. The base outfit is a plain, opaque sports bra and boxer-style shorts, barefoot, designed neutrally; no see-through or sexualized framing. Do not invent numeric body data without marking it as an original design value.
 - **`studio`** — 3:2 horizontal text-free character reference sheet. Four vertical panels: one wide head-to-chest close-up plus front/side/back full-body views; light-grey seamless studio background; soft even light; no text, header, ruler or border. Same plain athletic outfit, barefoot; adult/non-sexual.
 - **`lineup`** — 16:9 horizontal text-free white reference sheet. Six vertical panels: front/side/back full-body + front/three-quarter/back head-and-shoulder views; pure white background; same plain athletic outfit, barefoot; adult/non-sexual.
+- **`outfit`** — 3:2 horizontal outfit reference sheet. Left half: three full-body character views (front, side, back) wearing the clearest complete outfit from the references — not the classic sports-bra/shorts outfit. Right half: same outfit broken down on ghost mannequins — top front/back, collar/bow/scarf/cuff close-ups, skirt/lower-garment front/back, tights/legwear display, a standalone pair of shoes, fabric/hem details, and a 4–6 swatch palette. Add short module labels in the current language; include outfit accessories but not phones/bags/cups/badges. No body-proportion diagrams, height rulers, measurements, eye/skin/hand detail close-ups, expression grids, or bare-skin displays.
 
 All three use the same reference-identity rules: all views are the same person; don't copy reference backgrounds, poses, clothing, text or layout; keep distinctive marks (mole, scar, earrings, part line) on the same side. `notes` is appended as supplementary requirements and should not be printed on the image.
 
