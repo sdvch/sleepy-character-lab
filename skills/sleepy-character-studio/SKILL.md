@@ -18,6 +18,8 @@ Its job is to tell you **how** to read, reason about, and safely update the Slee
 
 The canonical prompt builders and schemas in the plugin repository are `prompts.js`, `assets.schema.json`, and `profile.schema.json`. If you can read them, use the relevant builder's text instead of retyping the method. This skill's references are enough to carry out the work when those files are not readable.
 
+The DSH plugin has a top-right **refresh** icon that reloads `library.json` and the asset indexes after an external agent or skill writes to the library.
+
 ## Resolve the library first
 
 The data root is the plugin's `libraryDir` configuration (default `~/Documents/character-lab`). The DSH plugin stores it in the profile's `cordis.patch.yml` row for `character-lab`; otherwise use the repository's `cordis.patch.yml` default. If the user gives an explicit path, use that.

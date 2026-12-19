@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useRef, useCallback } = React
 
     const NS = 'characterLab'
-    const CLIENT_VERSION = '2.13.0'
+    const CLIENT_VERSION = '2.14.0'
     const PANEL_ID = 'character-lab'
     const API = '/plugin/sleepy-character-lab/api'
     const MAX_REFERENCE_IMAGES = 6
@@ -403,6 +403,11 @@ window.__ModuleLoader__.load({
   "已有一个角色图生成任务在运行": "A character render task is already running",
   "不支持的 library schemaVersion": "Unsupported library schema version",
   "library.json 不是有效的 JSON": "library.json is not valid JSON",
+  "刷新本地库": "Refresh local library",
+  "正在刷新…": "Refreshing…",
+  "已刷新本地库": "Local library refreshed",
+  "刷新失败：": "Refresh failed: ",
+  "有任务进行中，完成后再刷新": "A task is running; refresh after it finishes",
   "只支持 PNG、JPG、WebP 图片": "Only PNG, JPG, or WebP images are supported"
 }
 
@@ -1462,6 +1467,83 @@ window.__ModuleLoader__.load({
       await studioLibrarySaveChain
     }
 
+    function studioIsBusy() {
+      const lab = studioScope('lab')
+      const assets = studioScope('assets')
+      const render = studioScope('render')
+      return Boolean(
+        lab.uploading || lab.generating || lab.generatingReference || lab.completing || lab.importing
+        || assets.fetching || assets.uploading || assets.analyzing || assets.generatingAll
+        || Object.values(assets.status || {}).includes('generating')
+        || render.generating || render.uploading
+      )
+    }
+
+    async function fetchStudioAssetIndexes() {
+      const response = await fetch(API + '/assets', {
+        credentials: 'same-origin',
+        headers: { accept: 'application/json' },
+      })
+      if (!response.ok) throw new Error('无法读取素材库（HTTP ' + response.status + '）')
+      return response.json()
+    }
+
+    async function refreshStudioFromDisk() {
+      if (studioIsBusy()) throw new Error('有任务进行中，完成后再刷新')
+      await waitForPendingLibrarySave()
+      const beforeStore = readStudioState('lab', 'store')
+      const beforeAssets = readStudioState('assets', 'data')
+      const beforeRenderAssets = readStudioState('render', 'assetData')
+      const [libraryPayload, assetPayload] = await Promise.all([fetchLibrary(), fetchStudioAssetIndexes()])
+      const assetsApplied = readStudioState('assets', 'data') === beforeAssets
+      if (readStudioState('lab', 'store') === beforeStore) {
+        const next = normalizeStore(libraryPayload)
+        writeStudioState('lab', 'store', next)
+        writeStudioState('lab', 'loadError', '')
+        const selectedId = readStudioState('lab', 'selectedId')
+        if (selectedId && !next.characters.some((character) => character.id === selectedId)) {
+          writeStudioState('lab', 'selectedId', null)
+          if (readStudioState('lab', 'view') === 'editor') writeStudioState('lab', 'view', 'list')
+          writeStudioState('lab', 'step', 1)
+          writeStudioState('lab', 'previewImage', null)
+        }
+      }
+      if (assetsApplied) {
+        writeStudioState('assets', 'data', assetPayload.types || {})
+        writeStudioState('assets', 'libraryDir', assetPayload.libraryDir || '')
+        writeStudioState('assets', 'loadError', '')
+        writeStudioState('assets', 'loaded', true)
+      }
+      if (readStudioState('render', 'assetData') === beforeRenderAssets) {
+        writeStudioState('render', 'assetData', assetPayload.types || {})
+        writeStudioState('render', 'assetsError', '')
+      }
+      if (assetsApplied) {
+        const selectedAssets = readStudioState('render', 'selected')
+        if (selectedAssets && typeof selectedAssets === 'object') {
+          const nextSelected = { ...selectedAssets }
+          let changed = false
+          for (const type of ['hair', 'outfit', 'shoe', 'pose']) {
+            const id = nextSelected[type]
+            if (!id) continue
+            if (!(assetPayload.types?.[type]?.items || []).some((item) => item.id === id)) {
+              nextSelected[type] = null
+              changed = true
+            }
+          }
+          if (changed) writeStudioState('render', 'selected', nextSelected)
+        }
+        const detail = readStudioState('assets', 'detail')
+        if (detail && !(assetPayload.types?.[detail.type]?.items || []).some((item) => item.id === detail.id)) {
+          writeStudioState('assets', 'detail', null)
+        }
+      }
+      return {
+        characters: libraryPayload?.characters?.length || 0,
+        renders: libraryPayload?.renders?.length || 0,
+      }
+    }
+
     function readReferenceIds(raw) {
       const ids = []
       const push = (id) => {
@@ -1731,6 +1813,7 @@ window.__ModuleLoader__.load({
       spark: 'M10 4c1 6 2.5 7.5 8 9-5.5 1.5-7 3-8 9-1-6-2.5-7.5-8-9 5.5-1.5 7-3 8-9ZM19 2v6m-3-3h6',
       copy: 'M10 9h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM4 15a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1',
       download: 'M12 3v13m-5-5 5 5 5-5M4 20h16',
+      refresh: 'M20 11a8 8 0 0 0-14.6-4M4 4v4h4M4 13a8 8 0 0 0 14.6 4M20 20v-4h-4',
     }
 
     function Icon({ name, size = 16 }) {
@@ -1741,7 +1824,7 @@ window.__ModuleLoader__.load({
       }, h('path', { d: paths[name] }))
     }
 
-    function StudioHeader({ tab, onChange, version, saveState, assetCount }) {
+    function StudioHeader({ tab, onChange, version, saveState, assetCount, onRefresh = () => {}, refreshing = false }) {
       const saved = saveState === 'error' ? '保存失败' : saveState === 'saving' ? '保存中…' : '已保存'
       return h('header', { className: 'scl-topbar' },
         h('div', { className: 'scl-brand', title: 'SleepyZone Character Studio v' + version },
@@ -1762,6 +1845,12 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { className: 'scl-state' },
+          h(IconBtn, {
+            label: refreshing ? '正在刷新…' : '刷新本地库',
+            icon: 'refresh',
+            onClick: onRefresh,
+            disabled: refreshing,
+          }),
           h('span', { className: 'scl-version' }, 'v' + version),
           h('span', { role: 'status', className: 'scl-save ' + (tab === 'assets' ? 'assets' : saveState) },
             tab === 'assets' ? assetCount + ' 项素材' : saved,
@@ -3436,6 +3525,7 @@ window.__ModuleLoader__.load({
       const [refMode, setRefMode] = useStudioState('lab', 'refMode', 'upload')
       const [refPrompt, setRefPrompt] = useStudioState('lab', 'refPrompt', '')
       const [pathInput, setPathInput] = useStudioState('lab', 'pathInput', '')
+      const [refreshing, setRefreshing] = useStudioState('lab', 'refreshing', false)
       const root = useRef(null)
       const scrollPositions = useRef(STUDIO_SCROLL_POSITIONS)
       const toastTimer = useRef(null)
@@ -3457,6 +3547,23 @@ window.__ModuleLoader__.load({
         setToast(text)
         clearTimeout(toastTimer.current)
         toastTimer.current = setTimeout(() => setToast(''), duration)
+      }
+
+      const refreshFromDisk = async () => {
+        if (refreshing) return
+        if (studioIsBusy()) {
+          notify('有任务进行中，完成后再刷新', 5000)
+          return
+        }
+        setRefreshing(true)
+        try {
+          await refreshStudioFromDisk()
+          notify('已刷新本地库', 3200)
+        } catch (error) {
+          notify('刷新失败：' + (error.message || '未知错误'), 6000)
+        } finally {
+          setRefreshing(false)
+        }
       }
 
       useEffect(() => {
@@ -4303,7 +4410,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'scl-root', ref: root },
         h('style', null, CSS),
         h('div', { className: 'scl-shell' },
-          h(StudioHeader, { tab, onChange: setTab, version: settings.version, saveState, assetCount }),
+          h(StudioHeader, { tab, onChange: setTab, version: settings.version, saveState, assetCount, onRefresh: refreshFromDisk, refreshing }),
           tab === 'card' && (isEditor ? renderEditor() : renderList()),
           h('div', { className: 'scl-assets-page', style: { display: tab === 'assets' ? 'block' : 'none' } },
             h(AssetBoundary, null, h(AssetsPage, { notify, onCount: setAssetCount, active: tab === 'assets', settings })),
